@@ -485,3 +485,67 @@ body.ak-offen { overflow: hidden; }
 .keks-status.ok { color: #ffd700; }
 .keks-kaputt .keks-leinwand { animation: show-wackel .4s; }
 .keks-heil .keks-leinwand { animation: show-pop .6s ease-out; }
+
+/* Adventskalender: Weihnachtsfarben Rot, Weiß, Grün (überschreibt die Games Farben nur hier) */
+body.advent { --rot: #c1121f; --gruen: #1f7a3a; --tanne: #0d3d1b; --creme: #fffaf2;
+  background:
+    radial-gradient(rgba(255, 255, 255, .22) 1.5px, transparent 2px) 0 0 / 46px 46px,
+    radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1.5px) 23px 23px / 46px 46px,
+    linear-gradient(180deg, #0b2f17, #12401f 60%, #0b2f17);
+  animation: advent-schnee 30s linear infinite; }
+@keyframes advent-schnee { to { background-position: 0 460px, 23px 483px, 0 0; } }
+body.advent .brotkrumen a { color: #fff; }
+.advent-kopf { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
+.advent-kopf .advent-titel { flex: 1; }
+.mistel { width: clamp(46px, 9vw, 100px); flex: none; margin-top: -18px; transform-origin: 50% 0; animation: mistel-schaukeln 4s ease-in-out infinite; }
+.mistel.rechts { animation-delay: -2s; }
+@keyframes mistel-schaukeln { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.advent-titel { text-shadow: 4px 4px 0 var(--rot), 8px 8px 0 var(--tanne); }
+.zuckerstange { height: 16px; margin: 6px -16px 16px; background: repeating-linear-gradient(45deg, var(--rot) 0 18px, #fff 18px 36px); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.advent-preis { color: #fff; }
+.advent-preis b { color: #fff; text-shadow: 2px 2px 0 var(--rot); }
+.advent-preis span { color: #c9dccc; }
+body.advent .ak-bild { border-color: #fff; box-shadow: 0 0 0 5px var(--rot), 10px 10px 0 5px var(--tanne); }
+body.advent .ak-tuer { border-color: #fff; background: linear-gradient(135deg, #d42a35, #8a0d16); }
+body.advent .ak-tuer:nth-of-type(3n+2) { background: linear-gradient(135deg, #2e8b3e, #0d3d1b); }
+body.advent .ak-tuer:nth-of-type(3n) { background: linear-gradient(135deg, #ffffff, #e9e2d6); color: var(--rot); text-shadow: 1px 1px 0 #fff; border-color: var(--rot); }
+body.advent .ak-tuer::after { background: #fff; }
+body.advent .ak-tuer:nth-of-type(3n)::after { background: var(--rot); }
+body.advent .ak-tuer.gross { background: repeating-linear-gradient(45deg, var(--rot) 0 1cqw, #fff 1cqw 2cqw); color: #fff; text-shadow: 2px 2px 0 var(--tanne), -2px -2px 0 var(--tanne), 2px -2px 0 var(--tanne), -2px 2px 0 var(--tanne); border-color: var(--tanne); }
+body.advent .ak-tuer.auf { background: #2b1a0e repeating-linear-gradient(90deg, #3a2412 0 4px, #2b1a0e 4px 8px); color: #fff; text-shadow: 1px 1px 0 #000; border-color: #fff; }
+body.advent .ak-tuer.auf::before { background: var(--gruen); color: #fff; border: 2px solid #fff; }
+@keyframes ak-leuchten { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .9), .4cqw .4cqw 0 rgba(0, 0, 0, .55); } 50% { box-shadow: 0 0 2cqw 1cqw rgba(255, 255, 255, .85), .4cqw .4cqw 0 rgba(0, 0, 0, .55); } }
+/* Punkteliste: cremeweiß mit Zuckerstangen Rand statt Neongrün */
+body.advent .rangliste { background: var(--creme); color: #222; border: 8px solid transparent; border-image: repeating-linear-gradient(45deg, var(--rot) 0 12px, #fff 12px 24px) 8; box-shadow: 6px 6px 0 rgba(0, 0, 0, .35); }
+body.advent .rangliste h2 { color: var(--gruen); }
+body.advent .rangliste td { border-bottom: 1px dashed #e2cfcf; }
+body.advent .rangliste td:last-child { color: var(--rot); font-weight: bold; }
+body.advent .rangliste td:nth-child(2):not(:last-child) { color: #555; text-align: right; }
+body.advent .rangliste .rate-hinweis { color: #6b6b6b; }
+/* Fenster */
+body.advent .ak-fenster { background: rgba(5, 25, 12, .82); }
+body.advent .ak-karte { background: #12401f; border-color: #fff; box-shadow: 0 0 0 4px var(--rot), 10px 10px 0 4px rgba(0, 0, 0, .4); }
+body.advent .ak-karte h2 { color: #fff; text-shadow: 2px 2px 0 var(--rot); }
+body.advent .ak-zu { background: var(--rot); }
+body.advent .ak-frage { color: #fff; background: var(--rot); padding: 8px 12px; border-left: 6px solid #fff; }
+body.advent .ak-gross { color: #fff; text-shadow: 2px 2px 0 var(--rot); }
+body.advent .ak-name input, body.advent .ak-antwort input { background: #fff; color: #111; border-color: var(--rot); }
+body.advent .ak-name input:focus, body.advent .ak-antwort input:focus { outline: 3px solid #fff; }
+body.advent .rate-knopf { background: var(--rot); color: #fff; border-color: #fff; box-shadow: 4px 4px 0 var(--tanne); }
+body.advent .rate-knopf:hover { background: var(--gruen); }
+body.advent .pong-chip { background: #fff; color: var(--gruen); border-color: #fff; }
+body.advent .pong-chip:hover { background: var(--rot); color: #fff; }
+body.advent .rate-meldung.ok, body.advent .keks-status.ok { color: #fff; }
+body.advent .rate-meldung.fehler, body.advent .keks-status.fehler { color: #ffb3b8; }
+body.advent .rate-hinweis { color: #c9dccc; }
+body.advent .ak-fertig { border-color: #fff; background: rgba(255, 255, 255, .06); }
+body.advent .ak-fertig b { color: #fff; text-shadow: 2px 2px 0 var(--rot); }
+body.advent .ak-fertig span, body.advent .ak-fertig small { color: #c9dccc; }
+body.advent .keks-form { color: #fff; text-shadow: 2px 2px 0 var(--rot); }
+body.advent .keks-status { color: #fff; }
+body.advent .keks-anleitung { color: #e6efe7; }
+@media (prefers-reduced-motion: reduce) { body.advent, .mistel { animation: none; } }
+.advent-kopf { margin-top: 14px; }
+.advent-kopf .advent-titel { overflow-wrap: normal; font-size: clamp(26px, 7vw, 66px); }
+.mistel { margin-top: -10px; }
+@media (max-width: 640px) { .mistel.rechts { display: none; } .mistel { width: 40px; } }

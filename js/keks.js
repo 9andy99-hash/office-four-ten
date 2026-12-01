@@ -141,7 +141,7 @@
       }
       if (zustand === "laeuft" && letzte) {
         ctx.beginPath(); ctx.arc(start[0], start[1], 6, 0, Math.PI * 2); ctx.strokeStyle = "#ff2840"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(letzte[0], letzte[1], TOLERANZ, 0, Math.PI * 2); ctx.strokeStyle = "rgba(0,255,0,.6)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(letzte[0], letzte[1], TOLERANZ, 0, Math.PI * 2); ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2; ctx.stroke();
       }
       if (riss) riss.forEach(function (r) { linie(r, 4, "#3a1d05"); });
       ctx.restore();
