@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office 410 – Adventskalender 2026</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+</head>
+<body class="games advent">
+  <header class="topbar">
+    <a class="logo" href="index.html">OFFICE 410 <small>| Corporate Communications</small></a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="events.html">Events</a>
+      <a href="news.html">Office News</a>
+      <a href="games.html" class="aktiv">Office Games</a>
+      <a href="kommentare.html">Kommentare</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <p class="brotkrumen"><a href="games.html">Office Games</a> › Adventskalender</p>
+    <h1 class="pong-titel advent-titel">ADVENTSKALENDER SPIEL 2026</h1>
+    <p class="advent-preis">🎁 Zu gewinnen: ein <b>großer Preis</b> <span>(streng geheim)</span></p>
+
+    <div class="ak-bild" id="ak-bild">
+      <img src="img/adventskalender.webp" alt="Weihnachtlich geschmücktes Büro 410, der Weihnachtsmann schaut zum Fenster herein" width="1600" height="1200">
+    </div>
+
+    <section class="rangliste">
+      <h2>▶ Geöffnete Türchen</h2>
+      <table id="ak-liste"><tr><td>Wird geladen …</td></tr></table>
+      <p class="rate-hinweis" id="ak-hinweis">Wer wie gut ist, wird am 24.12. um 24 Uhr enthüllt.</p>
+    </section>
+  </main>
+
+  <div class="ak-fenster" id="ak-fenster" hidden>
+    <div class="ak-karte" role="dialog" aria-modal="true" aria-labelledby="ak-kopf">
+      <button type="button" class="ak-zu" id="ak-zu" aria-label="Schließen">✕</button>
+      <h2 id="ak-kopf"></h2>
+      <div id="ak-inhalt"></div>
+    </div>
+  </div>
+
+  <footer class="fuss">Alle Türchen ohne Gewähr. Schokolade ist nicht enthalten.</footer>
+
+  <script src="js/adventskalender.js"></script>
+  <script src="js/sprache.js"></script>
+</body>
+</html>

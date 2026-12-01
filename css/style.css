@@ -429,3 +429,47 @@ body.games { background: #111 repeating-linear-gradient(90deg, #1a1a1a 0 2px, tr
 .goog-te-banner-frame, .skiptranslate > iframe, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
 body { top: 0 !important; }
 .goog-text-highlight { background: none !important; box-shadow: none !important; }
+
+/* ============ Adventskalender ============ */
+body.advent { background: #0b1530 radial-gradient(circle at 20% 10%, #1d2b5a 0, transparent 50%); }
+.advent-titel { font-size: clamp(30px, 8.5vw, 72px); overflow-wrap: anywhere; color: #fff; text-shadow: 4px 4px 0 #c1121f, 8px 8px 0 #1f7a3a; }
+.advent-preis { text-align: center; font-size: 20px; margin: 0 0 18px; color: #ffd700; }
+.advent-preis b { font: 30px "Bangers", Impact, sans-serif; letter-spacing: 2px; }
+.advent-preis span { color: #888; font-size: 14px; }
+.ak-bild { position: relative; container-type: inline-size; border: 6px solid #ffd700; box-shadow: 0 0 0 4px #c1121f, 10px 10px 0 4px #1f7a3a; background: #000; }
+.ak-bild img { display: block; width: 100%; height: auto; }
+.ak-tuer { position: absolute; transform: translate(-50%, -50%) rotate(var(--dreh, 0deg)); width: 5.2cqw; height: 6cqw; min-width: 26px; min-height: 30px; padding: 0; cursor: pointer;
+  font: 3.2cqw/1 "Bangers", Impact, sans-serif; color: #fff; letter-spacing: 1px; text-shadow: 2px 2px 0 #000;
+  background: linear-gradient(135deg, #c1121f, #7a0b13); border: .35cqw solid #ffd700; border-radius: .6cqw .6cqw .3cqw .3cqw;
+  box-shadow: .4cqw .4cqw 0 rgba(0, 0, 0, .55), inset 0 0 0 .3cqw rgba(255, 255, 255, .15); transition: transform .12s; }
+.ak-tuer:nth-of-type(3n+2) { background: linear-gradient(135deg, #1f7a3a, #0d3d1b); --dreh: 3deg; }
+.ak-tuer:nth-of-type(3n) { background: linear-gradient(135deg, #2a5bd7, #142c6b); --dreh: -3deg; }
+.ak-tuer::after { content: ""; position: absolute; right: 12%; top: 50%; width: .6cqw; height: .6cqw; min-width: 3px; min-height: 3px; border-radius: 50%; background: #ffd700; }
+.ak-tuer:hover, .ak-tuer:focus-visible { transform: translate(-50%, -50%) rotate(0) scale(1.18); z-index: 2; outline: none; }
+.ak-tuer:not(.bereit) { filter: saturate(.55) brightness(.8); }
+.ak-tuer.heute { animation: ak-leuchten 1.4s ease-in-out infinite; z-index: 1; }
+.ak-tuer.auf { background: #2b1a0e repeating-linear-gradient(90deg, #3a2412 0 4px, #2b1a0e 4px 8px); color: #ffd700; border-style: dashed; }
+.ak-tuer.auf::before { content: "✓"; position: absolute; top: -1.2cqw; right: -1.2cqw; font: bold 2cqw Arial, sans-serif; color: #000; background: #0f0; border-radius: 50%; width: 2.6cqw; height: 2.6cqw; line-height: 2.6cqw; text-shadow: none; }
+.ak-tuer.gross { width: 7.5cqw; height: 8.5cqw; font-size: 5cqw; background: linear-gradient(135deg, #ffd700, #c98a00); color: #c1121f; text-shadow: 2px 2px 0 #fff; border-color: #c1121f; }
+@keyframes ak-leuchten { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, .9), .4cqw .4cqw 0 rgba(0, 0, 0, .55); } 50% { box-shadow: 0 0 2cqw 1cqw rgba(255, 215, 0, .9), .4cqw .4cqw 0 rgba(0, 0, 0, .55); } }
+.ak-fenster { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 20, .8); }
+.ak-fenster[hidden] { display: none; }
+body.ak-offen { overflow: hidden; }
+.ak-karte { position: relative; width: min(100%, 640px); max-height: calc(100vh - 32px); overflow: auto; background: #000; border: 4px solid #ffd700; box-shadow: 8px 8px 0 #c1121f; padding: 20px 22px; font-size: 17px; line-height: 1.5; }
+.ak-karte h2 { font: 32px/1.1 "Bangers", Impact, sans-serif; letter-spacing: 1px; color: #ffd700; margin: 0 36px 14px 0; }
+.ak-zu { position: absolute; top: 10px; right: 10px; background: #222; color: #fff; border: 2px solid #fff; width: 36px; height: 36px; font-size: 18px; cursor: pointer; }
+.ak-zu:hover { background: #c1121f; }
+.ak-gross { font: 40px "Bangers", Impact, sans-serif; letter-spacing: 2px; color: #ff2d55; margin: 0 0 6px; }
+.ak-frage { font: 26px/1.2 "Bangers", Impact, sans-serif; letter-spacing: 1px; color: #0f0; }
+.ak-name, .ak-antwort { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ak-name p { width: 100%; margin: 0; }
+.ak-name .pong-chips { width: 100%; justify-content: flex-start; margin: 0; }
+.ak-name .rate-meldung { width: 100%; margin: 0; }
+.ak-name input, .ak-antwort input { flex: 1; min-width: 160px; font: 20px "Courier New", monospace; padding: 10px; background: #111; color: #fff; border: 2px solid #ffd700; }
+.ak-name input:focus, .ak-antwort input:focus { outline: 3px solid #f0f; }
+.ak-link { display: inline-block; text-decoration: none; margin: 6px 0 14px; }
+.ak-fertig { margin-top: 14px; padding: 14px; border: 3px dashed #0f0; text-align: center; }
+.ak-fertig span, .ak-fertig small { display: block; color: #aaa; }
+.ak-fertig b { display: block; font: 48px "Bangers", Impact, sans-serif; color: #ffd700; letter-spacing: 2px; overflow-wrap: anywhere; }
+.unterkat.advent-kachel { border-color: #ffd700; box-shadow: 6px 6px 0 #c1121f; }
+@media (prefers-reduced-motion: reduce) { .ak-tuer.heute { animation: none; box-shadow: 0 0 0 .4cqw #ffd700; } }
