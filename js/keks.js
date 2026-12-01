@@ -6,7 +6,7 @@
 // Probe ohne Speichern: adventskalender.html?keksprobe
 (function () {
   var G = 400;            // Zeichenfläche in logischen Pixeln
-  var TOLERANZ = 14;      // so weit darf man neben der Linie sein
+  var TOLERANZ = 7;       // so weit darf man neben der Linie sein
   var START_RADIUS = 20;
   var FORMEN = ["Kreis", "Viereck", "Stern", "Regenschirm"];
   var SYMBOL = { Kreis: "⭕", Viereck: "🟧", Stern: "⭐", Regenschirm: "☂️" };
