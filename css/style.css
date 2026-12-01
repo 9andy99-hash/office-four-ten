@@ -446,7 +446,6 @@ body.advent { background: #0b1530 radial-gradient(circle at 20% 10%, #1d2b5a 0, 
 .ak-tuer:nth-of-type(3n) { background: linear-gradient(135deg, #2a5bd7, #142c6b); --dreh: -3deg; }
 .ak-tuer::after { content: ""; position: absolute; right: 12%; top: 50%; width: .6cqw; height: .6cqw; min-width: 3px; min-height: 3px; border-radius: 50%; background: #ffd700; }
 .ak-tuer:hover, .ak-tuer:focus-visible { transform: translate(-50%, -50%) rotate(0) scale(1.18); z-index: 2; outline: none; }
-.ak-tuer:not(.bereit) { filter: saturate(.55) brightness(.8); }
 .ak-tuer.heute { animation: ak-leuchten 1.4s ease-in-out infinite; z-index: 1; }
 .ak-tuer.auf { background: #2b1a0e repeating-linear-gradient(90deg, #3a2412 0 4px, #2b1a0e 4px 8px); color: #ffd700; border-style: dashed; }
 .ak-tuer.auf::before { content: "✓"; position: absolute; top: -1.2cqw; right: -1.2cqw; font: bold 2cqw Arial, sans-serif; color: #000; background: #0f0; border-radius: 50%; width: 2.6cqw; height: 2.6cqw; line-height: 2.6cqw; text-shadow: none; }
@@ -506,15 +505,7 @@ body.advent .brotkrumen a { color: #fff; }
 .advent-preis b { color: #fff; text-shadow: 2px 2px 0 var(--rot); }
 .advent-preis span { color: #c9dccc; }
 body.advent .ak-bild { border-color: #fff; box-shadow: 0 0 0 5px var(--rot), 10px 10px 0 5px var(--tanne); }
-body.advent .ak-tuer { border-color: #fff; background: linear-gradient(135deg, #d42a35, #8a0d16); }
-body.advent .ak-tuer:nth-of-type(3n+2) { background: linear-gradient(135deg, #2e8b3e, #0d3d1b); }
-body.advent .ak-tuer:nth-of-type(3n) { background: linear-gradient(135deg, #ffffff, #e9e2d6); color: var(--rot); text-shadow: 1px 1px 0 #fff; border-color: var(--rot); }
-body.advent .ak-tuer::after { background: #fff; }
-body.advent .ak-tuer:nth-of-type(3n)::after { background: var(--rot); }
-body.advent .ak-tuer.gross { background: repeating-linear-gradient(45deg, var(--rot) 0 1cqw, #fff 1cqw 2cqw); color: #fff; text-shadow: 2px 2px 0 var(--tanne), -2px -2px 0 var(--tanne), 2px -2px 0 var(--tanne), -2px 2px 0 var(--tanne); border-color: var(--tanne); }
-body.advent .ak-tuer.auf { background: #2b1a0e repeating-linear-gradient(90deg, #3a2412 0 4px, #2b1a0e 4px 8px); color: #fff; text-shadow: 1px 1px 0 #000; border-color: #fff; }
-body.advent .ak-tuer.auf::before { background: var(--gruen); color: #fff; border: 2px solid #fff; }
-@keyframes ak-leuchten { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .9), .4cqw .4cqw 0 rgba(0, 0, 0, .55); } 50% { box-shadow: 0 0 2cqw 1cqw rgba(255, 255, 255, .85), .4cqw .4cqw 0 rgba(0, 0, 0, .55); } }
+body.advent .ak-tuer.auf::before { background: #2e8b3e; color: #fff; border: 2px solid #fff; }
 /* Punkteliste: cremeweiß mit Zuckerstangen Rand statt Neongrün */
 body.advent .rangliste { background: var(--creme); color: #222; border: 8px solid transparent; border-image: repeating-linear-gradient(45deg, var(--rot) 0 12px, #fff 12px 24px) 8; box-shadow: 6px 6px 0 rgba(0, 0, 0, .35); }
 body.advent .rangliste h2 { color: var(--gruen); }
