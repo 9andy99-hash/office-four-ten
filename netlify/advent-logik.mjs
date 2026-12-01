@@ -26,6 +26,9 @@ export function offeneTuerchen(jetzt) {
 
 export const vorbei = (jetzt) => jetzt >= ENTHUELLUNG;
 
+// Plätzchen Spiel: z. B. "geschafft (Stern)" oder "zerbrochen (Regenschirm)"
+export const KEKS_ANTWORT = /^(geschafft|zerbrochen) \((Kreis|Viereck|Stern|Regenschirm)\)$/;
+
 export function normAntwort(roh, typ) {
   if (typeof roh !== "string" && typeof roh !== "number") return "";
   let a = String(roh).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim();
@@ -47,6 +50,7 @@ export function neueAntwort(body, raetsel, person, jetzt) {
   const antwort = normAntwort(body.antwort, r.typ);
   if (!antwort) return { status: 400, fehler: "Bitte eine Antwort eingeben." };
   if (r.typ === "zahl" && !/^-?\d+([.,]\d+)?$/.test(antwort)) return { status: 400, fehler: "Bitte nur eine Zahl eingeben." };
+  if (r.typ === "keks" && !KEKS_ANTWORT.test(antwort)) return { status: 400, fehler: "Ungültiges Ergebnis." };
   const neu = {
     name: person ? person.name : name,
     antworten: { ...((person && person.antworten) || {}), [tuer]: { antwort, zeit: jetzt } }
@@ -71,7 +75,7 @@ export function uebersicht(personen, jetzt, loesungen) {
 export function richtig(antwort, loesung) {
   const liste = Array.isArray(loesung) ? loesung : [loesung];
   const norm = (x) => String(x).toLocaleLowerCase("de").replace(/\s+/g, " ").trim().replace(",", ".");
-  return liste.some((l) => norm(l) === norm(antwort) || (!isNaN(parseFloat(norm(l))) && parseFloat(norm(l)) === parseFloat(norm(antwort)) && /^-?[\d.]+$/.test(norm(antwort))));
+  return liste.some((l) => norm(l) === norm(antwort) || norm(antwort).startsWith(norm(l) + " (") || (!isNaN(parseFloat(norm(l))) && parseFloat(norm(l)) === parseFloat(norm(antwort)) && /^-?[\d.]+$/.test(norm(antwort))));
 }
 
 export function punkte(person, loesungen) {

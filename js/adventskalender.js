@@ -93,13 +93,17 @@
   }
 
   // ---------- Fenster ----------
+  var aktivesSpiel = null;
+  function spielStopp() { if (aktivesSpiel) { aktivesSpiel.stopp(); aktivesSpiel = null; } }
   function zeige(titel) {
+    spielStopp();
     kopf.textContent = titel;
     inhalt.innerHTML = "";
     fenster.hidden = false;
     document.body.classList.add("ak-offen");
   }
   function schliessen() {
+    spielStopp();
     fenster.hidden = true;
     document.body.classList.remove("ak-offen");
   }
@@ -194,6 +198,8 @@
       return;
     }
 
+    if (r.typ === "keks") return keksSpielen(n, name, r);
+
     var form = neu("form", "ak-antwort");
     form.setAttribute("autocomplete", "off");
     var feld = neu("input"); feld.type = "text"; feld.required = true; feld.maxLength = r.typ === "zahl" ? 15 : 200;
@@ -225,6 +231,56 @@
     });
     feld.focus();
   }
+
+  function keksSpielen(n, name, r) {
+    var platz = neu("div", "keks");
+    inhalt.appendChild(platz);
+    var meldung = neu("p", "rate-meldung fehler", "");
+    inhalt.appendChild(meldung);
+    aktivesSpiel = window.Keks.spiel(platz, { form: window.Keks.formFuerName(name) }, function (ergebnis, keksForm) {
+      var wert = ergebnis + " (" + keksForm + ")";
+      var senden = function () {
+        meldung.textContent = "";
+        fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name, tuer: n, antwort: wert }) })
+          .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+          .then(function (x) {
+            if (!x.ok) { meldung.textContent = x.j.fehler || "Das hat nicht geklappt."; return; }
+            merkeErledigt(name, n);
+            tuerenMalen();
+            meldung.className = "rate-meldung ok";
+            meldung.textContent = "Ergebnis versiegelt. Die Auflösung gibt es am 24.12. um 24 Uhr.";
+            laden();
+          })
+          .catch(function () {
+            meldung.textContent = "Verbindung klappt gerade nicht. ";
+            var nochmal = neu("button", "rate-knopf", "Ergebnis nochmal senden"); nochmal.type = "button";
+            nochmal.addEventListener("click", senden);
+            meldung.appendChild(nochmal);
+          });
+      };
+      senden();
+    });
+  }
+
+  // Probelauf ohne Speichern: adventskalender.html?keksprobe
+  function keksProbe(keksForm) {
+    zeige("Plätzchen Probe");
+    var knoepfe = neu("div", "pong-chips");
+    window.Keks.FORMEN.forEach(function (f) {
+      var b = neu("button", "pong-chip", f); b.type = "button";
+      b.addEventListener("click", function () { keksProbe(f); });
+      knoepfe.appendChild(b);
+    });
+    inhalt.appendChild(knoepfe);
+    var platz = neu("div", "keks");
+    inhalt.appendChild(platz);
+    aktivesSpiel = window.Keks.spiel(platz, { form: keksForm, probe: true }, function () {
+      var b = neu("button", "rate-knopf", "Nochmal ↻"); b.type = "button";
+      b.addEventListener("click", function () { keksProbe(keksForm); });
+      inhalt.appendChild(b);
+    });
+  }
+  if (/[?&]keksprobe/.test(location.search)) keksProbe("Stern");
 
   laden();
 })();

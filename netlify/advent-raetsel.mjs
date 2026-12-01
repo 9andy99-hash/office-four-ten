@@ -16,5 +16,22 @@ export const RAETSEL = {
       "Generell hat sich der Arbeitstag unglaublich effektiv angefühlt, da die frische Office Luft, gestärkt vom koffeingeladenen Körper, die Gehirnkapazitäten der beiden jungen Kollegen toll angeregt hat."
     ],
     frage: "Wie viele vertikale Striche wurden von den beiden Kollegen an diesem Tag gemacht?"
+  },
+  2: {
+    titel: "Die Plätzchen Prüfung",
+    typ: "keks",
+    text: [
+      "Der Weihnachtsmann hat für jeden von euch ein Plätzchen gebacken und eine Form hineingeprägt. Welche Form du bekommst, entscheidet das Schicksal. Manche haben Glück, manche bekommen den Regenschirm.",
+      "Deine Aufgabe: Schneide die Form sauber aus, in einem Zug und ohne die Linie zu verlassen. Du hast genau einen Versuch."
+    ]
+  },
+  3: {
+    titel: "Hausbesuch",
+    typ: "zahl",
+    text: [
+      "Heute lädt das Office 410 euch zu sich ein! Eine simple Frage gilt es heute zu beantworten.",
+      "Beantwortet ihr diese Frage heute, erhaltet ihr vielleicht sogar heute schon eine kleine Überraschung in eurem Büro."
+    ],
+    frage: "Wie viele Blätter hat die Pflanze, die räumlich und gedanklich die beiden jungen Forscher voneinander trennt?"
   }
 };

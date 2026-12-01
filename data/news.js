@@ -20,6 +20,19 @@ window.TICKER_EXTRA = [
 
 window.NEWS = [
   {
+    datum: "Di, 01.12.2026",
+    rubrik: "GROSSE OFFICE NEWS",
+    titel: "Office 410 eröffnet das Adventskalender Spiel 2026",
+    untertitel: "24 Türchen, Rätsel, Mini Games und ein großer Preis, über den die Geschäftsleitung eisern schweigt",
+    bild: "img/adventskalender.webp",
+    gross: true,
+    text: [
+      "Das Office 410 Team bringt euch erneut ein großes Gewinnspiel. Ab heute öffnet sich im festlich geschmückten Raum 410 jeden Tag ein neues Türchen, hinter dem ein Rätsel oder ein kleines Mini Game wartet. Die Redaktion konnte bereits bestätigen, dass der Weihnachtsmann persönlich zum Fenster hereinschaut.",
+      "Wer ein Türchen verpasst, darf es bis Heiligabend nachholen. Wer wie gut abgeschnitten hat, bleibt bis zum 24.12. um 24 Uhr streng geheim. Bis dahin sieht man nur, wer wie viele Türchen geöffnet hat. Dem Sieger winkt ein großer Preis. Genaueres ist nicht zu erfahren. Man sei, so heißt es, „noch am Einpacken“.",
+      { text: "Türchen 1 ist bereits offen.", link: "adventskalender.html", linktext: "Zum Adventskalender 🎄" }
+    ]
+  },
+  {
     datum: "Fr, 27.11.2026",
     rubrik: "GESELLSCHAFT",
     titel: "Geburtstag im IBT: Karottenkuchen, Kleiderordnung und Barsche",

@@ -473,3 +473,15 @@ body.ak-offen { overflow: hidden; }
 .ak-fertig b { display: block; font: 48px "Bangers", Impact, sans-serif; color: #ffd700; letter-spacing: 2px; overflow-wrap: anywhere; }
 .unterkat.advent-kachel { border-color: #ffd700; box-shadow: 6px 6px 0 #c1121f; }
 @media (prefers-reduced-motion: reduce) { .ak-tuer.heute { animation: none; box-shadow: 0 0 0 .4cqw #ffd700; } }
+/* Adventskalender: Plätzchen Spiel */
+.keks { text-align: center; }
+.keks-form { font: 30px "Bangers", Impact, sans-serif; letter-spacing: 1px; color: #ffd700; margin: 6px 0; }
+.keks-anleitung { text-align: left; margin: 0 0 12px; padding-left: 22px; font-size: 15px; color: #ddd; transition: opacity .3s; }
+.keks-anleitung li { margin: 4px 0; }
+.keks-anleitung.leise { opacity: .35; }
+.keks-leinwand { display: block; width: min(100%, 400px); aspect-ratio: 1; margin: 0 auto; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.keks-status { min-height: 1.4em; font-weight: bold; color: #0f0; margin: 10px 0 0; }
+.keks-status.fehler { color: #ff2d55; }
+.keks-status.ok { color: #ffd700; }
+.keks-kaputt .keks-leinwand { animation: show-wackel .4s; }
+.keks-heil .keks-leinwand { animation: show-pop .6s ease-out; }
