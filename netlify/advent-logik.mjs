@@ -1,7 +1,10 @@
 // Reine Logik des Adventskalenders (ohne Netlify), mit Node testbar.
 // Türchen n geht am n. Dezember 2026 um 0:00 Uhr (Berlin) auf. Nachholen ist bis zur
 // Enthüllung erlaubt (24.12. um 24 Uhr). Pro Name und Türchen genau eine Antwort.
-// Lösungen stehen NICHT im Repo, sondern in der Netlify Umgebungsvariable ADVENT_LOESUNGEN.
+// Die Lösung eines Türchens wird ab dem nächsten Tag aufgedeckt: wer geantwortet hat,
+// sieht sie dann, und die Rangliste zählt das Türchen ab dann mit.
+// Lösungen stehen in netlify/advent-loesungen.mjs (öffentlich ist den Nutzern egal),
+// optional ergänzt durch die Netlify Umgebungsvariable ADVENT_LOESUNGEN.
 
 export const JAHR = 2026;
 export const ENTHUELLUNG = Date.parse("2026-12-25T00:00:00+01:00");
@@ -26,11 +29,17 @@ export function offeneTuerchen(jetzt) {
 
 export const vorbei = (jetzt) => jetzt >= ENTHUELLUNG;
 
-// Plätzchen Spiel: z. B. "geschafft (Stern)" oder "zerbrochen (Regenschirm)"
-export const KEKS_ANTWORT = /^(geschafft|zerbrochen) \((Kreis|Viereck|Stern|Regenschirm)\)$/;
+// Lösung eines Türchens ist ab dem nächsten Tag sichtbar (und nach der Enthüllung alle)
+export const aufgedeckt = (tuer, jetzt) => vorbei(jetzt) || Number(tuer) < offeneTuerchen(jetzt);
 
-// Mini Games (Typ "spiel"): z. B. "geschafft (54 WPM)" oder "nicht geschafft (Fehlstrich)"
-export const SPIEL_ANTWORT = /^(geschafft|nicht geschafft) \([^()]{1,40}\)$/;
+// Erlaubte Ergebnisse der Mini Games
+export const SPIEL_ANTWORT = {
+  keks: /^(geschafft|zerbrochen) \((Kreis|Viereck|Stern|Regenschirm)\)$/,   // "geschafft (Stern)"
+  kopfrechnen: /^([0-9]|10) von 10$/,                                       // "8 von 10"
+  puzzle: /^(geschafft \(\d{1,3},\d s\)|Zeit abgelaufen)$/,                // "geschafft (23,4 s)"
+  spiel: /^(geschafft|nicht geschafft) \([^()]{1,40}\)$/                   // JJs Spiele (js/advent-spiele.js): "geschafft (54 WPM)"
+};
+export const KEKS_ANTWORT = SPIEL_ANTWORT.keks;
 
 export function normAntwort(roh, typ) {
   if (typeof roh !== "string" && typeof roh !== "number") return "";
@@ -53,8 +62,7 @@ export function neueAntwort(body, raetsel, person, jetzt) {
   const antwort = normAntwort(body.antwort, r.typ);
   if (!antwort) return { status: 400, fehler: "Bitte eine Antwort eingeben." };
   if (r.typ === "zahl" && !/^-?\d+([.,]\d+)?$/.test(antwort)) return { status: 400, fehler: "Bitte nur eine Zahl eingeben." };
-  if (r.typ === "keks" && !KEKS_ANTWORT.test(antwort)) return { status: 400, fehler: "Ungültiges Ergebnis." };
-  if (r.typ === "spiel" && !SPIEL_ANTWORT.test(antwort)) return { status: 400, fehler: "Ungültiges Ergebnis." };
+  if (SPIEL_ANTWORT[r.typ] && !SPIEL_ANTWORT[r.typ].test(antwort)) return { status: 400, fehler: "Ungültiges Ergebnis." };
   const neu = {
     name: person ? person.name : name,
     antworten: { ...((person && person.antworten) || {}), [tuer]: { antwort, zeit: jetzt } }
@@ -62,31 +70,61 @@ export function neueAntwort(body, raetsel, person, jetzt) {
   return { person: neu };
 }
 
-// Übersicht für alle: wer wie viele Türchen geöffnet hat (Punkte erst nach der Enthüllung).
-export function uebersicht(personen, jetzt, loesungen) {
-  const zeigePunkte = vorbei(jetzt) && loesungen;
-  return personen
-    .map((p) => {
-      const tuerchen = Object.keys(p.antworten || {}).length;
-      const e = { name: p.name, tuerchen };
-      if (zeigePunkte) e.punkte = punkte(p, loesungen);
-      return e;
-    })
-    .sort((a, b) => (b.punkte || 0) - (a.punkte || 0) || b.tuerchen - a.tuerchen || a.name.localeCompare(b.name, "de"));
-}
+// ---------- Lösungen ----------
+// Eine Lösung ist { antwort: "7" | ["7", "sieben"], mindestens?: 8, anzeige?: "…", erklaerung?: ["…"] }
 
-// loesungen: { "1": "7" } oder { "1": ["7", "sieben"] }
-export function richtig(antwort, loesung) {
-  const liste = Array.isArray(loesung) ? loesung : [loesung];
-  const norm = (x) => String(x).toLocaleLowerCase("de").replace(/\s+/g, " ").trim().replace(",", ".");
-  return liste.some((l) => norm(l) === norm(antwort) || norm(antwort).startsWith(norm(l) + " (") || (!isNaN(parseFloat(norm(l))) && parseFloat(norm(l)) === parseFloat(norm(antwort)) && /^-?[\d.]+$/.test(norm(antwort))));
-}
-
-export function punkte(person, loesungen) {
-  return Object.entries(person.antworten || {}).filter(([t, a]) => loesungen[t] !== undefined && richtig(a.antwort, loesungen[t])).length;
+// Datei Lösungen gewinnen, die Umgebungsvariable ({"4":"12"}) ergänzt nur fehlende Türchen.
+export function loesungenZusammen(datei, envText) {
+  const aus = {};
+  const env = leseLoesungen(envText) || {};
+  for (const [k, v] of Object.entries(env)) aus[k] = v && typeof v === "object" && !Array.isArray(v) ? v : { antwort: v };
+  for (const [k, v] of Object.entries(datei || {})) aus[k] = v;
+  return aus;
 }
 
 export function leseLoesungen(text) {
   if (!text) return null;
   try { const l = JSON.parse(text); return l && typeof l === "object" ? l : null; } catch { return null; }
+}
+
+const norm = (x) => String(x).toLocaleLowerCase("de").replace(/\s+/g, " ").trim().replace(",", ".");
+
+export function richtig(antwort, loesung) {
+  if (loesung === undefined || loesung === null || antwort === undefined || antwort === null) return false;
+  const l = typeof loesung === "object" && !Array.isArray(loesung) ? loesung : { antwort: loesung };
+  if (l.mindestens !== undefined) {
+    const m = String(antwort).match(/^(\d+)/);
+    return !!m && Number(m[1]) >= l.mindestens;
+  }
+  const a = norm(antwort);
+  const liste = Array.isArray(l.antwort) ? l.antwort : [l.antwort];
+  return liste.some((x) => {
+    const n = norm(x);
+    if (n === a || a.startsWith(n + " (")) return true;
+    return /^-?[\d.]+$/.test(n) && /^-?[\d.]+$/.test(a) && parseFloat(n) === parseFloat(a);
+  });
+}
+
+// Was der Spieler nach dem Aufdecken zu sehen bekommt
+export function aufloesung(loesung) {
+  if (!loesung) return null;
+  const l = typeof loesung === "object" && !Array.isArray(loesung) ? loesung : { antwort: loesung };
+  const erste = Array.isArray(l.antwort) ? l.antwort[0] : l.antwort;
+  return { loesung: l.anzeige || String(erste), erklaerung: l.erklaerung || [] };
+}
+
+// Rangliste: richtige Antworten zählen nur bei schon aufgedeckten Türchen.
+export function uebersicht(personen, jetzt, loesungen) {
+  loesungen = loesungen || {};
+  return personen
+    .map((p) => {
+      const eintraege = Object.entries(p.antworten || {});
+      const punkte = eintraege.filter(([t, a]) => aufgedeckt(t, jetzt) && richtig(a.antwort, loesungen[t])).length;
+      return { name: p.name, tuerchen: eintraege.length, punkte };
+    })
+    .sort((a, b) => b.punkte - a.punkte || b.tuerchen - a.tuerchen || a.name.localeCompare(b.name, "de"));
+}
+
+export function punkte(person, loesungen) {
+  return Object.entries(person.antworten || {}).filter(([t, a]) => richtig(a.antwort, loesungen[t])).length;
 }

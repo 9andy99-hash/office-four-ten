@@ -1,12 +1,23 @@
 // Netlify Function für den Adventskalender. Erreichbar unter /api/advent
-//   GET                        -> { offen, vorbei, teilnehmer: [{ name, tuerchen, punkte? }] }
-//   GET  ?tuer=N&name=X        -> { tuer, raetsel, antwort }  (Rätsel erst ab seinem Tag)
+//   GET                        -> { offen, vorbei, teilnehmer: [{ name, tuerchen, punkte }] }
+//   GET  ?tuer=N&name=X        -> { tuer, raetsel, antwort, aufloesung?, richtig? }
+//                                 Rätsel erst ab seinem Tag, Auflösung ab dem nächsten Tag
+//                                 und nur, wenn X schon geantwortet hat
 //   GET  ?alle=1               -> alle Antworten, erst nach der Enthüllung (24.12. um 24 Uhr)
 //   POST { name, tuer, antwort } Antwort speichern (pro Name und Türchen nur einmal)
+// Testmodus (adventskalender.html?kalendertest), speichert nie etwas:
+//   GET  ?test=1&liste=1       -> alle Türchen und die Sammlung
+//   GET  ?test=1&tuer=N  oder  ?test=1&sammlung=ID  -> Rätsel unabhängig vom Datum
+//   POST ?test=1 { tuer | sammlung, antwort }        -> { richtig, aufloesung }
 // Gespeichert in Netlify Blobs (Store "advent"), ein Eintrag pro Person.
 import { getStore } from "@netlify/blobs";
 import { RAETSEL } from "../advent-raetsel.mjs";
-import { normName, nameKey, offeneTuerchen, vorbei, neueAntwort, uebersicht, leseLoesungen } from "../advent-logik.mjs";
+import { SAMMLUNG } from "../advent-sammlung.mjs";
+import { LOESUNGEN } from "../advent-loesungen.mjs";
+import {
+  normName, nameKey, offeneTuerchen, vorbei, aufgedeckt, neueAntwort, uebersicht,
+  loesungenZusammen, richtig, aufloesung, normAntwort
+} from "../advent-logik.mjs";
 
 const json = (daten, status = 200) =>
   new Response(JSON.stringify(daten), {
@@ -22,18 +33,46 @@ async function allePersonen(store) {
   return liste.filter(Boolean);
 }
 
-const loesungen = () => leseLoesungen(process.env.ADVENT_LOESUNGEN);
+const loesungen = () => loesungenZusammen(LOESUNGEN, process.env.ADVENT_LOESUNGEN);
 
 function oeffentlich(r) {
-  return { titel: r.titel, typ: r.typ, spiel: r.spiel, text: r.text, frage: r.frage, link: r.link };
+  if (!r) return null;
+  const { titel, typ, spiel, text, frage, link, zeitAufgabe, bild, spalten, zeilen, zeit } = r;
+  return { titel, typ, spiel, text, frage, link, zeitAufgabe, bild, spalten, zeilen, zeit };
+}
+
+// Rätsel und Lösung im Testmodus finden (Türchen Nummer oder Sammlung Kennung)
+function testZiel(tuer, sammlung) {
+  if (sammlung) return { r: SAMMLUNG[sammlung], l: loesungen()[sammlung] };
+  return { r: RAETSEL[tuer], l: loesungen()[tuer] };
+}
+
+async function testmodus(req, url) {
+  if (req.method === "GET") {
+    if (url.searchParams.has("liste")) {
+      const tuerchen = [];
+      for (let t = 1; t <= 24; t++) tuerchen.push({ tuer: t, titel: RAETSEL[t] ? RAETSEL[t].titel : null, typ: RAETSEL[t] ? RAETSEL[t].typ : null });
+      const sammlung = Object.entries(SAMMLUNG).map(([id, r]) => ({ id, titel: r.titel, typ: r.typ }));
+      return json({ tuerchen, sammlung });
+    }
+    const { r } = testZiel(Number(url.searchParams.get("tuer")), url.searchParams.get("sammlung"));
+    return json({ raetsel: oeffentlich(r) });
+  }
+  let body;
+  try { body = await req.json(); } catch { return json({ fehler: "Ungültige Anfrage." }, 400); }
+  const { r, l } = testZiel(Number(body.tuer), body.sammlung);
+  if (!r) return json({ fehler: "Dieses Rätsel gibt es nicht." }, 404);
+  const antwort = normAntwort(body.antwort, r.typ);
+  return json({ antwort, richtig: l ? richtig(antwort, l) : null, aufloesung: aufloesung(l) });
 }
 
 export default async (req) => {
   const store = getStore({ name: "advent", consistency: "strong" });
   const jetzt = Date.now();
+  const url = new URL(req.url);
   try {
+    if (url.searchParams.has("test")) return await testmodus(req, url);
     if (req.method === "GET") {
-      const url = new URL(req.url);
       if (url.searchParams.has("alle")) {
         if (!vorbei(jetzt)) return json({ fehler: "Erst nach der Enthüllung." }, 403);
         return json({ personen: await allePersonen(store) });
@@ -46,8 +85,19 @@ export default async (req) => {
         if (tuer > offeneTuerchen(jetzt)) return json({ fehler: "zu früh", zuFrueh: true }, 403);
         const person = await store.get(schluessel(name), { type: "json" });
         const alt = person && person.antworten && person.antworten[tuer];
-        const r = RAETSEL[tuer];
-        return json({ tuer, raetsel: r ? oeffentlich(r) : null, antwort: alt ? alt.antwort : null, vorbei: vorbei(jetzt) });
+        const antwort = {
+          tuer,
+          raetsel: oeffentlich(RAETSEL[tuer]),
+          antwort: alt ? alt.antwort : null,
+          vorbei: vorbei(jetzt),
+          aufgedeckt: aufgedeckt(tuer, jetzt)
+        };
+        if (alt && aufgedeckt(tuer, jetzt)) {
+          const l = loesungen()[tuer];
+          antwort.aufloesung = aufloesung(l);
+          antwort.richtig = l ? richtig(alt.antwort, l) : null;
+        }
+        return json(antwort);
       }
       return json({ offen: offeneTuerchen(jetzt), vorbei: vorbei(jetzt), teilnehmer: uebersicht(await allePersonen(store), jetzt, loesungen()) });
     }
@@ -59,7 +109,15 @@ export default async (req) => {
       const ergebnis = neueAntwort(body, RAETSEL, person, jetzt);
       if (ergebnis.fehler) return json({ fehler: ergebnis.fehler }, ergebnis.status);
       await store.setJSON(schluessel(name), ergebnis.person);
-      return json({ ok: true, antwort: ergebnis.person.antworten[body.tuer].antwort }, 201);
+      const tuer = Number(body.tuer);
+      const gespeichert = ergebnis.person.antworten[tuer].antwort;
+      const aus = { ok: true, antwort: gespeichert, aufgedeckt: aufgedeckt(tuer, jetzt) };
+      if (aufgedeckt(tuer, jetzt)) {
+        const l = loesungen()[tuer];
+        aus.aufloesung = aufloesung(l);
+        aus.richtig = l ? richtig(gespeichert, l) : null;
+      }
+      return json(aus, 201);
     }
     return json({ fehler: "Methode nicht erlaubt." }, 405);
   } catch (e) {

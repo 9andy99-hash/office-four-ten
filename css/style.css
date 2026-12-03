@@ -576,3 +576,61 @@ body.advent .keks-anleitung { color: #e6efe7; }
 .as-kaffee-text { font: 30px "Bangers", Impact, sans-serif; letter-spacing: 1px; }
 .as-striche { font: 32px "Courier New", monospace; color: #ffd700; letter-spacing: 6px; min-height: 1.2em; }
 .as-pong { display: block; width: 100%; height: auto; margin: 10px 0 4px; border: 3px solid #ffd700; background: #0b1a33; cursor: none; }
+
+/* Adventskalender: Auflösung, Rangliste, Testmodus */
+body.advent .ak-karte.breit { width: min(100%, 900px); }
+.ak-urteil { font: 26px "Bangers", Impact, sans-serif; letter-spacing: 1px; margin: 12px 0 4px; }
+.ak-urteil.gut { color: #9dffb0; }
+.ak-urteil.schlecht { color: #ffb3b8; }
+.ak-loesung { text-align: left; margin-top: 10px; padding: 10px 14px; background: rgba(255, 255, 255, .08); border-left: 5px solid #c1121f; }
+.ak-loesung p { margin: 6px 0; color: #fff; font-size: 15px; }
+.ak-loesung .ak-loesung-titel { font-weight: bold; font-size: 18px; }
+.ak-nochmal { margin-top: 12px; }
+.ak-test { background: #fff3b0; color: #222; border: 4px dashed #c1121f; padding: 10px 14px; margin: 0 0 16px; }
+.ak-test p { margin: 4px 0; }
+.ak-test .ak-test-titel { font-weight: bold; }
+.ak-test .pong-chips { justify-content: flex-start; margin: 8px 0 0; }
+body.advent .rangliste td:nth-child(2) { color: #555; text-align: right; }
+body.advent .rangliste td:last-child { text-align: right; }
+
+/* Mini Games: Kopfrechnen und Puzzle */
+.kr, .kr-intro { text-align: center; }
+.kr-gross { font: 40px "Bangers", Impact, sans-serif; letter-spacing: 2px; color: #fff; text-shadow: 2px 2px 0 #c1121f; margin: 4px 0; }
+.kr-klein { font-size: 14px; color: #c9dccc; }
+.kr-arena { position: relative; overflow: hidden; height: 340px; border: 4px solid #fff; background: linear-gradient(#0b2f17, #1a5a2c); user-select: none; -webkit-user-select: none; }
+.kr-arena[hidden], .pz-spiel[hidden], .kr-intro[hidden] { display: none; }
+.kr-kopf, .pz-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; position: relative; z-index: 3; }
+.kr-zaehler { color: #fff; font-weight: bold; }
+.kr-uhr { font: 46px/1 "Bangers", Impact, sans-serif; color: #fff; text-shadow: 3px 3px 0 #c1121f; min-width: 2.6em; text-align: right; }
+.kr-knapp .kr-uhr { color: #ff2d55; text-shadow: 3px 3px 0 #000; animation: kr-zittern .25s infinite; }
+.kr-balken { height: 10px; background: rgba(255, 255, 255, .15); position: relative; z-index: 3; }
+.kr-balken i { display: block; height: 100%; width: 100%; background: #fff; }
+.kr-knapp .kr-balken i { background: #ff2d55; }
+.kr-aufgabe { position: relative; z-index: 3; font: clamp(44px, 10vw, 80px)/1.1 "Bangers", Impact, sans-serif; letter-spacing: 3px; color: #fff; text-shadow: 4px 4px 0 #c1121f; margin: 34px 0 18px; }
+.kr-count { font-size: clamp(70px, 16vw, 120px); margin-top: 60px; }
+.kr-ende { font-size: clamp(36px, 8vw, 56px); margin-top: 90px; }
+.kr-form { position: relative; z-index: 3; display: flex; justify-content: center; gap: 10px; }
+.kr-form input { width: 160px; font: 34px "Courier New", monospace; text-align: center; padding: 6px; background: #fff; color: #111; border: 3px solid #c1121f; }
+.kr-form input:focus { outline: 3px solid #ffd700; }
+.kr-rueck { position: absolute; left: 0; right: 0; bottom: 20px; z-index: 3; font: 42px "Bangers", Impact, sans-serif; opacity: 0; transition: opacity .15s; }
+.kr-rueck.gut { color: #9dffb0; opacity: 1; }
+.kr-rueck.schlecht { color: #ffb3b8; opacity: 1; }
+.kr-stoerer { position: absolute; z-index: 4; opacity: .92; left: 0; pointer-events: none; line-height: 1; white-space: nowrap; animation-timing-function: linear, ease-in-out; animation-iteration-count: 1, infinite; animation-direction: normal, alternate; }
+.kr-stoerer.nach-rechts { animation-name: kr-rechts, kr-huepf; }
+.kr-stoerer.nach-links { animation-name: kr-links, kr-huepf; }
+.kr-stoerer b { display: inline-block; font: .45em "Bangers", Impact, sans-serif; background: #fff; color: #c1121f; border: 2px solid #c1121f; padding: 0 .2em; vertical-align: top; }
+@keyframes kr-rechts { from { left: -15%; } to { left: 105%; } }
+@keyframes kr-links { from { left: 105%; } to { left: -15%; } }
+@keyframes kr-huepf { from { margin-top: 0; } to { margin-top: -18px; } }
+@keyframes kr-zittern { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-2px, 1px); } 75% { transform: translate(2px, -1px); } }
+.pz-kopf { padding: 6px 0; }
+.pz-vorschau { width: 56px; height: auto; border: 2px solid #fff; }
+.pz-feld { position: relative; margin-top: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pz-brett { position: absolute; border: 3px dashed #fff; box-sizing: content-box; margin: -3px; background-color: rgba(255, 255, 255, .06);
+  background-image: linear-gradient(to right, rgba(255, 255, 255, .25) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, .25) 1px, transparent 1px); }
+.pz-teil { position: absolute; cursor: grab; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7), 3px 3px 6px rgba(0, 0, 0, .5); touch-action: none; }
+.pz-teil.zieht { cursor: grabbing; box-shadow: 0 0 0 2px #ffd700, 8px 8px 14px rgba(0, 0, 0, .6); }
+.pz-fertig .pz-teil { box-shadow: none; transition: box-shadow .4s; }
+.pz-fertig .pz-brett { border-color: #9dffb0; }
+.pz-vorbei .pz-teil { filter: grayscale(.8); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .kr-stoerer { animation-name: kr-rechts !important; } .kr-knapp .kr-uhr { animation: none; } }
