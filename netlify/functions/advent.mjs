@@ -4,6 +4,7 @@
 //                                 Rätsel erst ab seinem Tag, Auflösung ab dem nächsten Tag
 //                                 und nur, wenn X schon geantwortet hat
 //   GET  ?alle=1               -> alle Antworten, erst nach der Enthüllung (24.12. um 24 Uhr)
+//   GET  ?bestenlisten=1       -> pro offenem Mini Game Türchen alle Ergebnisse { listen: { "6": { titel, typ, spiel, eintraege: [{ name, antwort }] } } }
 //   POST { name, tuer, antwort } Antwort speichern (pro Name und Türchen nur einmal)
 // Testmodus (adventskalender.html?kalendertest), speichert nie etwas:
 //   GET  ?test=1&liste=1       -> alle Türchen und die Sammlung
@@ -16,7 +17,7 @@ import { SAMMLUNG } from "../advent-sammlung.mjs";
 import { LOESUNGEN } from "../advent-loesungen.mjs";
 import {
   normName, nameKey, offeneTuerchen, vorbei, aufgedeckt, neueAntwort, uebersicht,
-  loesungenZusammen, richtig, aufloesung, normAntwort
+  loesungenZusammen, richtig, aufloesung, normAntwort, SPIEL_ANTWORT
 } from "../advent-logik.mjs";
 
 const json = (daten, status = 200) =>
@@ -76,6 +77,21 @@ export default async (req) => {
       if (url.searchParams.has("alle")) {
         if (!vorbei(jetzt)) return json({ fehler: "Erst nach der Enthüllung." }, 403);
         return json({ personen: await allePersonen(store) });
+      }
+      if (url.searchParams.has("bestenlisten")) {
+        // Nur Mini Games: deren Ergebnisse verraten keine Lösung
+        const offen = vorbei(jetzt) ? 24 : offeneTuerchen(jetzt);
+        const personen = await allePersonen(store);
+        const listen = {};
+        for (let t = 1; t <= offen; t++) {
+          const r = RAETSEL[t];
+          if (!r || !SPIEL_ANTWORT[r.typ]) continue;
+          listen[t] = {
+            titel: r.titel, typ: r.typ, spiel: r.spiel || null,
+            eintraege: personen.filter((p) => p.antworten && p.antworten[t]).map((p) => ({ name: p.name, antwort: p.antworten[t].antwort }))
+          };
+        }
+        return json({ listen });
       }
       if (url.searchParams.has("tuer")) {
         const tuer = Number(url.searchParams.get("tuer"));

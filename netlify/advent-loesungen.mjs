@@ -64,7 +64,7 @@ export const LOESUNGEN = {
     antwort: "geschafft",
     anzeige: "mehr als 50 WPM",
     erklaerung: [
-      "Bestanden hat, wer in 60 Sekunden mehr als 50 Wörter pro Minute geschafft hat."
+      "Bestanden hat, wer in 30 Sekunden auf mehr als 50 Wörter pro Minute gekommen ist (mehr als 125 richtige Anschläge)."
     ]
   },
   9: {
@@ -91,9 +91,9 @@ export const LOESUNGEN = {
   },
   13: {
     antwort: "geschafft",
-    anzeige: "Wasserstand im grünen Bereich",
+    anzeige: "mindestens 3 von 4 Gefäßen im grünen Bereich",
     erklaerung: [
-      "Bestanden hat, wer mit einem einzigen Druck (samt Nachtropfen) im Zielbereich gelandet ist."
+      "Bestanden hat, wer bei mindestens 3 der 4 Gefäße mit einem einzigen Druck (samt Nachtropfen) im Zielbereich gelandet ist."
     ]
   },
 };

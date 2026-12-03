@@ -74,6 +74,7 @@
       stand = x.j;
       tuerenMalen();
       listeMalen();
+      bestenlistenMalen();
     }).catch(function () {
       liste.innerHTML = "";
       var tr = neu("tr"); tr.appendChild(neu("td", "", "Die Rangliste ist gerade nicht erreichbar."));
@@ -102,6 +103,75 @@
     hinweis.textContent = stand.vorbei
       ? "Endstand! Ein Punkt pro richtig gelöstem Türchen."
       : "Ein Türchen zählt ab dem nächsten Tag, dann gibt es auch die Lösung. Endstand am 24.12. um 24 Uhr.";
+  }
+
+  // ---------- Bestenlisten der Mini Games ----------
+  var SYMBOL = { keks: "🍪", kopfrechnen: "🦌", puzzle: "🧩", tippen: "⌨️", giessen: "🪴", kaffee: "☕", pong: "🏓" };
+  // Höher ist besser. Abgebrochen ganz unten.
+  function wertung(typ, spiel, a) {
+    var m;
+    if (/abgebrochen/.test(a)) return -1e6;
+    if (typ === "keks") return /^geschafft/.test(a) ? 1 : 0;
+    if (typ === "kopfrechnen") return parseInt(a, 10) || 0;
+    if (typ === "puzzle") return (m = /\((\d+),(\d) s\)/.exec(a)) ? 1000 - (+m[1] + m[2] / 10) : -1;
+    if (spiel === "tippen") return (m = /\((\d+) WPM\)/.exec(a)) ? +m[1] : -1;
+    if (spiel === "giessen") return (m = /\((\d)\/\d\)/.exec(a)) ? +m[1] : -1;
+    if (spiel === "kaffee") return (m = /(\d+) ms/.exec(a)) ? 1e5 - m[1] : -1;
+    if (spiel === "pong") return (m = /\((\d+):(\d+)\)/.exec(a)) ? m[1] * 100 - m[2] : -1;
+    return /^geschafft/.test(a) ? 1 : 0;
+  }
+  function anzeigeText(typ, a) {
+    var m = /^(?:geschafft|nicht geschafft|zerbrochen) \((.*)\)$/.exec(a);
+    if (typ === "spiel" && m) return m[1].replace(/^Ø /, "Ø ");
+    return a;
+  }
+  function urteil(a) {
+    if (/^geschafft/.test(a)) return "✅ ";
+    if (/^(nicht geschafft|zerbrochen|Zeit abgelaufen)/.test(a)) return "❌ ";
+    return "";
+  }
+  function bestenliste(tuer, l, markiert) {
+    var box = neu("div", "ak-bl");
+    box.appendChild(neu("h3", "", (SYMBOL[l.spiel || l.typ] || "🎮") + " Türchen " + tuer + ": " + l.titel));
+    var tab = neu("table");
+    var e = l.eintraege.slice().sort(function (x, y) {
+      return wertung(l.typ, l.spiel, y.antwort) - wertung(l.typ, l.spiel, x.antwort) || x.name.localeCompare(y.name, "de");
+    });
+    if (!e.length) { var tr0 = neu("tr"); tr0.appendChild(neu("td", "", "Noch niemand gespielt.")); tab.appendChild(tr0); }
+    var platz = 0, vorher = null;
+    e.forEach(function (x, i) {
+      var w = wertung(l.typ, l.spiel, x.antwort);
+      if (w !== vorher) { platz = i + 1; vorher = w; }
+      var tr = neu("tr");
+      if (markiert && x.name.toLocaleLowerCase("de") === markiert.toLocaleLowerCase("de")) tr.className = "markiert";
+      tr.appendChild(neu("td", "", (["🥇 ", "🥈 ", "🥉 "][platz - 1] || platz + ". ") + x.name));
+      tr.appendChild(neu("td", "", urteil(x.antwort) + anzeigeText(l.typ, x.antwort)));
+      tab.appendChild(tr);
+    });
+    box.appendChild(tab);
+    return box;
+  }
+  function holeBestenlisten() {
+    return holeJson(API + "?bestenlisten=1").then(function (x) { if (!x.ok) throw new Error(); return x.j.listen || {}; });
+  }
+  function bestenlistenMalen() {
+    var ziel = el("ak-bestenlisten");
+    if (!ziel || TEST) return;
+    holeBestenlisten().then(function (listen) {
+      ziel.innerHTML = "";
+      var nummern = Object.keys(listen).map(Number).sort(function (a, b) { return b - a; });
+      if (!nummern.length) { ziel.appendChild(neu("p", "rate-hinweis", "Noch kein Mini Game offen.")); return; }
+      nummern.forEach(function (t) { ziel.appendChild(bestenliste(t, listen[t], ladeName())); });
+    }).catch(function () { ziel.innerHTML = ""; ziel.appendChild(neu("p", "rate-hinweis", "Die Bestenlisten sind gerade nicht erreichbar.")); });
+  }
+  // Im Türchen Fenster unter dem eigenen Ergebnis
+  function bestenlisteAnhaengen(tuer, name) {
+    if (TEST || !tuer) return;
+    var platz = neu("div", "ak-bl-fenster");
+    inhalt.appendChild(platz);
+    holeBestenlisten().then(function (listen) {
+      if (listen[tuer]) platz.appendChild(bestenliste(tuer, listen[tuer], name));
+    }).catch(function () {});
   }
 
   // ---------- Fenster ----------
@@ -206,6 +276,7 @@
       var kasten = ergebnisKasten(name, d.antwort, d);
       inhalt.appendChild(kasten);
       if (SPIEL_TYPEN[r.typ] && !TEST) inhalt.appendChild(uebungKnopf(ziel, name, r, d.antwort));
+      if (SPIEL_TYPEN[r.typ]) bestenlisteAnhaengen(ziel.tuer, name);
       if (d.aufgedeckt) setTimeout(function () { kasten.scrollIntoView({ block: "start", behavior: "smooth" }); }, 50);
       return;
     }
@@ -311,7 +382,7 @@
           }
           inhalt.appendChild(ergebnisKasten(name, ergebnis.antwort, ergebnis));
           if (TEST) inhalt.appendChild(nochmalKnopf(ziel));
-          else inhalt.appendChild(uebungKnopf(ziel, name, r, ergebnis.antwort));
+          else { inhalt.appendChild(uebungKnopf(ziel, name, r, ergebnis.antwort)); bestenlisteAnhaengen(ziel.tuer, name); }
           karte.scrollTop = karte.scrollHeight;
         });
       };

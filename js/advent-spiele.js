@@ -28,15 +28,15 @@
   }
 
   // ============================================================
-  //  1) 10 Finger Weihnachtsedition: 60 s, mehr als 50 WPM
+  //  1) 10 Finger Weihnachtsedition: 30 s, mehr als 50 WPM (auf eine Minute hochgerechnet)
   // ============================================================
   var WEIHNACHT = ("Advent Kerze Plätzchen Lebkuchen Glühwein Tanne Lametta Geschenk Schlitten Rentier Schnee Stern Engel Krippe Zimtstern Stollen Mistel Zuckerstange Christkind Nikolaus Stiefel Kamin Schneemann Glocke Kugel Punsch Mandarine Nuss Marzipan Bescherung Wunschzettel Wichtel Socken Pullover Mütze Schal Frost Winter Dezember Türchen Kalender Kaffee Büro Strich Pflanze Kekse Zimt Rute Sack Baum Fest Licht Gans Rotkohl Schlitten Elch Eis Ofen").split(" ");
   var KURZ = ("und der die das mit im am ist ein zu so wir ich es auf für nicht noch schon sehr gut viel heute warm kalt hell rot grün gold bald wo wer was mal nun oft ganz alle hier dort gern froh still süß klein groß neu alt ja nein du er sie uns oder aber wenn dann auch nur bis vor nach bei aus").split(" ");
 
   function tippen(behaelter, opt, fertig) {
-    var DAUER = 60, ZIEL = 50;
+    var DAUER = 30, ZIEL = 50;   // WPM = richtige Anschläge / 5 * (60 / DAUER)
     var timer = null, aus = false;
-    behaelter.appendChild(neu("p", "as-hinweis", "Ziel: mehr als " + ZIEL + " WPM in 60 Sekunden. Die Zeit läuft ab dem ersten Buchstaben. Jedes Wort mit Leertaste abschließen."));
+    behaelter.appendChild(neu("p", "as-hinweis", "Ziel: mehr als " + ZIEL + " WPM, also mehr als " + (ZIEL * 5 * DAUER / 60) + " richtige Anschläge in " + DAUER + " Sekunden. Die Zeit läuft ab dem ersten Buchstaben. Jedes Wort mit Leertaste abschließen."));
     startKnopf(behaelter, "⌨️ Ich bin bereit", los, opt);
 
     function los() {
@@ -49,7 +49,7 @@
       eingabe.type = "text"; eingabe.autocomplete = "off"; eingabe.spellcheck = false;
       eingabe.setAttribute("autocapitalize", "off"); eingabe.setAttribute("autocorrect", "off");
       eingabe.setAttribute("aria-label", "Hier tippen");
-      var uhr = neu("div", "tipp-uhr", "1:00");
+      var uhr = neu("div", "tipp-uhr", Math.floor(DAUER / 60) + ":" + ("0" + (DAUER % 60)).slice(-2));
       leiste.append(eingabe, uhr);
       var rahmen = neu("div", "tipp-feld as-tipp");
       rahmen.append(feld, leiste);
@@ -103,7 +103,7 @@
       function schluss() {
         clearInterval(timer); aus = true;
         eingabe.disabled = true; feld.classList.add("vorbei");
-        var wpm = Math.round(anschlaege / 5);
+        var wpm = Math.round(anschlaege / 5 * 60 / DAUER);
         var ok = wpm > ZIEL;
         ergebnisZeigen(behaelter, ok, wpm + " WPM",
           (ok ? "🎄 Geschafft! Der Weihnachtsmann stellt dich als Wunschzettel Sekretär ein." : "❄️ Leider nicht über " + ZIEL + " WPM. Die Elfen tippen schneller.") +
@@ -115,34 +115,63 @@
   }
 
   // ============================================================
-  //  2) Pflanze gießen: einmal gedrückt halten, genau in den grünen Bereich
+  //  2) Pflanze gießen: 4 Gefäße, je einmal gedrückt halten, 3 von 4 müssen passen
   // ============================================================
+  var GEFAESSE = [
+    // breite/hoehe in px, faktor = wie schnell es sich füllt, min/max = Zielbereich in %
+    { name: "Blumentopf", pflanze: "🌱", breite: 90, hoehe: 200, form: "polygon(0 0, 100% 0, 86% 100%, 14% 100%)", faktor: 1, min: 62, max: 72 },
+    { name: "Schnapsglas", pflanze: "🌵", breite: 48, hoehe: 100, form: "polygon(0 0, 100% 0, 82% 100%, 18% 100%)", faktor: 1.7, min: 50, max: 65 },
+    { name: "Vase", pflanze: "🌷", breite: 56, hoehe: 250, form: "polygon(30% 0, 70% 0, 70% 12%, 100% 40%, 100% 100%, 0 100%, 0 40%, 30% 12%)", faktor: 1.35, min: 74, max: 84 },
+    { name: "Kübel", pflanze: "🌳", breite: 150, hoehe: 140, form: "polygon(0 0, 100% 0, 92% 100%, 8% 100%)", faktor: 0.65, min: 36, max: 48 }
+  ];
   function giessen(behaelter, opt, fertig) {
-    var MIN = 62, MAX = 72;              // Zielbereich in Prozent
-    var START_TEMPO = 8, BESCHL = 18;    // Prozent pro Sekunde, Prozent pro Sekunde²
+    var START_TEMPO = 8, BESCHL = 18;    // Prozent pro Sekunde, Prozent pro Sekunde² (mal faktor)
     var NACHLAUF = 0.3;                  // Sekunden, in denen die Kanne nachtropft
-    var rahmen = 0, aus = false;
+    var NOETIG = 3;                      // so viele Gefäße müssen passen
+    var rahmen = 0, warten = 0, aus = false;
 
+    var titel = neu("p", "as-gefaess-titel", "");
     var spielfeld = neu("div", "as-giessen");
     var pflanze = neu("div", "as-pflanze", "🌱");
     var topf = neu("div", "as-topf");
-    var ziel = neu("div", "as-ziel"); ziel.style.bottom = MIN + "%"; ziel.style.height = (MAX - MIN) + "%";
+    var innen = neu("div", "as-topf-innen");
+    var ziel = neu("div", "as-ziel");
     var wasser = neu("div", "as-wasser");
+    innen.append(wasser, ziel);
+    topf.appendChild(innen);
     var anzeige = neu("div", "as-prozent", "0 %");
-    topf.append(wasser, ziel);
     spielfeld.append(pflanze, topf, anzeige);
-    behaelter.appendChild(spielfeld);
+    var chips = neu("div", "as-chips");
+    behaelter.append(titel, spielfeld, chips);
     var halten = knopf("💧 Gedrückt halten zum Gießen");
     halten.classList.add("as-halten");
     halten.disabled = true;
     behaelter.appendChild(halten);
-    startKnopf(behaelter, "🪴 Gießkanne aufnehmen", function () { halten.disabled = false; halten.focus(); }, opt);
 
-    var stand = 0, tempo = 0, phase = "bereit", tStart = 0, tLos = 0, tempoLos = 0, letzte = 0;
+    var nr = -1, g = null, treffer = 0, stand = 0, tempo = 0, phase = "aus", tStart = 0, tLos = 0, tempoLos = 0, letzte = 0;
     function zeichne() {
       wasser.style.height = Math.min(100, stand) + "%";
       anzeige.textContent = Math.round(stand) + " %";
     }
+    function naechstes() {
+      nr++;
+      if (nr >= GEFAESSE.length) return schluss();
+      g = GEFAESSE[nr];
+      stand = 0; tempo = 0; phase = "bereit";
+      titel.textContent = "Gefäß " + (nr + 1) + " von " + GEFAESSE.length + ": " + g.name;
+      pflanze.textContent = g.pflanze;
+      spielfeld.className = "as-giessen";
+      topf.style.width = g.breite + "px";
+      topf.style.height = g.hoehe + "px";
+      topf.style.clipPath = innen.style.clipPath = g.form;
+      ziel.style.bottom = g.min + "%"; ziel.style.height = (g.max - g.min) + "%";
+      zeichne();
+      halten.disabled = false;
+      halten.focus();
+    }
+    startKnopf(behaelter, "🪴 Gießkanne aufnehmen", naechstes, opt);
+    titel.textContent = "4 Gefäße, je ein Versuch. Mindestens " + NOETIG + " müssen im grünen Bereich landen.";
+
     function an(e) {
       if (phase !== "bereit" || halten.disabled) return;
       if (e) e.preventDefault();
@@ -160,29 +189,35 @@
       if (aus) return;
       var dt = Math.min(0.05, (jetzt - letzte) / 1000); letzte = jetzt;
       if (phase === "giessen") {
-        tempo = START_TEMPO + BESCHL * (jetzt - tStart) / 1000;
+        tempo = (START_TEMPO + BESCHL * (jetzt - tStart) / 1000) * g.faktor;
       } else if (phase === "nachlauf") {
         var t = (jetzt - tLos) / 1000;
         tempo = Math.max(0, tempoLos * (1 - t / NACHLAUF));
         if (t >= NACHLAUF) { zeichne(); return auswerten(); }
       }
       stand += tempo * dt;
-      zeichne();
       if (stand >= 100) { stand = 100; zeichne(); return auswerten(); }
+      zeichne();
       rahmen = requestAnimationFrame(schritt);
     }
     function auswerten() {
       phase = "fertig"; halten.disabled = true;
       spielfeld.classList.remove("laeuft");
-      var p = Math.round(stand), ok = stand >= MIN && stand <= MAX;
-      var grund = ok ? "" : stand < MIN ? "verdurstet" : "ertrunken";
-      pflanze.textContent = ok ? "🌿" : stand < MIN ? "🥀" : "🫧";
+      var p = Math.round(stand), ok = stand >= g.min && stand <= g.max;
+      if (ok) treffer++;
+      pflanze.textContent = ok ? "🌿" : stand < g.min ? "🥀" : "🫧";
       spielfeld.classList.add(ok ? "ok" : "falsch");
-      ergebnisZeigen(behaelter, ok, p + " %",
-        ok ? "🌿 Perfekt gegossen! Die Sauerstoffproduktion in Raum 410 ist gesichert."
-          : stand < MIN ? "🥀 Zu wenig Wasser. Die Pflanze reicht eine Beschwerde bei der Geschäftsleitung ein."
-            : "🫧 Zu viel Wasser. Die Pflanze lernt jetzt schwimmen.");
-      fertig(ok ? "geschafft (" + p + " %)" : "nicht geschafft (" + grund + ", " + p + " %)");
+      chips.appendChild(neu("span", "as-chip " + (ok ? "ok" : "falsch"), (ok ? "✅ " : stand < g.min ? "🥀 " : "🫧 ") + g.name + " " + p + " %"));
+      warten = setTimeout(naechstes, 1400);
+    }
+    function schluss() {
+      phase = "aus"; halten.disabled = true;
+      titel.textContent = "Alle Gefäße gegossen.";
+      var ok = treffer >= NOETIG;
+      ergebnisZeigen(behaelter, ok, treffer + " von " + GEFAESSE.length,
+        ok ? "🌿 Grüner Daumen bestätigt! Die Sauerstoffproduktion in Raum 410 ist gesichert."
+          : "🥀 Leider nur " + treffer + " von " + GEFAESSE.length + ". Nötig waren " + NOETIG + ". Die Pflanzen reichen eine Beschwerde bei der Geschäftsleitung ein.");
+      fertig((ok ? "geschafft" : "nicht geschafft") + " (" + treffer + "/" + GEFAESSE.length + ")");
     }
     halten.addEventListener("pointerdown", an);
     halten.addEventListener("pointerup", los);
@@ -197,8 +232,7 @@
     }
     halten.addEventListener("keydown", taste);
     halten.addEventListener("keyup", taste);
-    zeichne();
-    return { stopp: function () { aus = true; cancelAnimationFrame(rahmen); } };
+    return { stopp: function () { aus = true; cancelAnimationFrame(rahmen); clearTimeout(warten); } };
   }
 
   // ============================================================

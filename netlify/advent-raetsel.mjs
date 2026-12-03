@@ -89,8 +89,8 @@ export const RAETSEL = {
     spiel: "tippen",
     text: [
       "Der Weihnachtsmann ertrinkt in Wunschzetteln und sucht dringend Verstärkung für sein Sekretariat. Voraussetzung: zehn flinke Finger.",
-      "So geht's: Nach dem Start erscheinen Wörter (diesmal mit weihnachtlichem Einschlag). Tippe sie ins Eingabefeld und schließe jedes Wort mit der Leertaste ab. Die 60 Sekunden laufen ab deinem ersten Buchstaben.",
-      "Gezählt werden nur richtig getippte Wörter: WPM = richtige Anschläge (inklusive Leerzeichen) geteilt durch 5. Bestanden hat, wer MEHR als 50 WPM schafft.",
+      "So geht's: Nach dem Start erscheinen Wörter (diesmal mit weihnachtlichem Einschlag). Tippe sie ins Eingabefeld und schließe jedes Wort mit der Leertaste ab. Du hast 30 Sekunden, die Zeit läuft ab deinem ersten Buchstaben.",
+      "Gezählt werden nur richtig getippte Wörter. Das Ergebnis wird auf eine Minute hochgerechnet: WPM = richtige Anschläge (inklusive Leerzeichen) geteilt durch 5, mal 2. Bestanden hat, wer MEHR als 50 WPM schafft, also mehr als 125 richtige Anschläge in den 30 Sekunden.",
       "Achtung: Du hast genau einen Versuch. Wer das Fenster während des Tests schließt, hat ihn verbraucht. Zum Aufwärmen gibt es das normale Tippspiel unter Office Games. Am besten an einem Rechner mit richtiger Tastatur spielen."
     ]
   },
@@ -147,8 +147,9 @@ export const RAETSEL = {
     spiel: "giessen",
     text: [
       "Die Pflanzen von Raum 410 haben Durst. Heute darfst du gießen, aber mit Gefühl.",
-      "So geht's: Nimm die Gießkanne auf und halte dann den Gießen Knopf gedrückt (oder die Leertaste). Solange du drückst, fließt Wasser in den Topf, und zwar immer schneller. Sobald du loslässt, ist Schluss. Du darfst nur EINMAL drücken.",
-      "Ziel ist der grün markierte Bereich am Topf. Zu wenig Wasser, und die Pflanze verdurstet. Zu viel, und sie ertrinkt.",
+      "So geht's: Es warten vier Gefäße nacheinander: Blumentopf, Schnapsglas, Vase und Kübel. Jedes ist anders groß und anders geformt und füllt sich unterschiedlich schnell.",
+      "Bei jedem Gefäß hältst du den Gießen Knopf gedrückt (oder die Leertaste). Solange du drückst, fließt Wasser hinein, und zwar immer schneller. Sobald du loslässt, ist Schluss. Pro Gefäß darfst du nur EINMAL drücken.",
+      "Ziel ist jeweils der grün markierte Bereich. Zu wenig Wasser, und die Pflanze verdurstet. Zu viel, und sie ertrinkt. Bestanden hat, wer mindestens 3 der 4 Gefäße richtig gießt.",
       "Wichtig: Die Kanne tropft nach dem Loslassen noch kurz nach. Plane das ein! Es gibt nur einen Versuch, wer abbricht, hat ihn verbraucht."
     ]
   }
