@@ -205,6 +205,7 @@
       if (ziel.tuer && !TEST) { merkeErledigt(name, ziel.tuer); tuerenMalen(); }
       var kasten = ergebnisKasten(name, d.antwort, d);
       inhalt.appendChild(kasten);
+      if (SPIEL_TYPEN[r.typ] && !TEST) inhalt.appendChild(uebungKnopf(ziel, name, r, d.antwort));
       if (d.aufgedeckt) setTimeout(function () { kasten.scrollIntoView({ block: "start", behavior: "smooth" }); }, 50);
       return;
     }
@@ -280,13 +281,24 @@
   }
 
   // ---------- Mini Games ----------
-  function miniSpiel(ziel, name, r) {
+  function miniSpiel(ziel, name, r, uebung) {
     var platz = neu("div", r.typ === "keks" ? "keks" : "kr");
     inhalt.appendChild(platz);
     var meldung = neu("p", "rate-meldung fehler", "");
     inhalt.appendChild(meldung);
+    var probe = TEST || !!uebung;
 
     function fertig(wert) {
+      if (uebung) {
+        var info = neu("div", "ak-fertig ak-uebung");
+        info.appendChild(neu("span", "", "Übungsrunde:"));
+        info.appendChild(neu("b", "", wert));
+        info.appendChild(neu("small", "", "Zählt nicht. In die Wertung geht dein erster Versuch: " + uebung.erste));
+        inhalt.appendChild(info);
+        inhalt.appendChild(uebungKnopf(ziel, name, r, uebung.erste, uebung.form));
+        karte.scrollTop = karte.scrollHeight;
+        return;
+      }
       var los = function () {
         meldung.textContent = "";
         abgeben(ziel, name, wert, function (fehler, ergebnis) {
@@ -299,6 +311,7 @@
           }
           inhalt.appendChild(ergebnisKasten(name, ergebnis.antwort, ergebnis));
           if (TEST) inhalt.appendChild(nochmalKnopf(ziel));
+          else inhalt.appendChild(uebungKnopf(ziel, name, r, ergebnis.antwort));
           karte.scrollTop = karte.scrollHeight;
         });
       };
@@ -306,24 +319,34 @@
     }
 
     if (r.typ === "keks") {
-      var form = TEST ? window.Keks.FORMEN[Math.floor(Math.random() * window.Keks.FORMEN.length)] : window.Keks.formFuerName(name);
-      aktivesSpiel = window.Keks.spiel(platz, { form: form, probe: TEST }, function (ergebnis, keksForm) { fertig(ergebnis + " (" + keksForm + ")"); });
+      var form = uebung && uebung.form ? uebung.form
+        : TEST ? window.Keks.FORMEN[Math.floor(Math.random() * window.Keks.FORMEN.length)] : window.Keks.formFuerName(name);
+      if (uebung) {
+        var wahl = neu("div", "pong-chips ak-formwahl");
+        window.Keks.FORMEN.forEach(function (f) {
+          var c = neu("button", "pong-chip" + (f === form ? " aktiv" : ""), f); c.type = "button";
+          c.addEventListener("click", function () { uebungStarten(ziel, name, r, uebung.erste, f); });
+          wahl.appendChild(c);
+        });
+        inhalt.insertBefore(wahl, platz);
+      }
+      aktivesSpiel = window.Keks.spiel(platz, { form: form, probe: probe }, function (ergebnis, keksForm) { fertig(ergebnis + " (" + keksForm + ")"); });
     } else if (r.typ === "kopfrechnen") {
-      aktivesSpiel = window.Kopfrechnen.spiel(platz, { zeitAufgabe: r.zeitAufgabe, probe: TEST }, fertig);
+      aktivesSpiel = window.Kopfrechnen.spiel(platz, { zeitAufgabe: r.zeitAufgabe, probe: probe }, fertig);
     } else if (r.typ === "puzzle") {
-      aktivesSpiel = window.Puzzle.spiel(platz, { bild: r.bild, spalten: r.spalten, zeilen: r.zeilen, zeit: r.zeit, probe: TEST }, fertig);
+      aktivesSpiel = window.Puzzle.spiel(platz, { bild: r.bild, spalten: r.spalten, zeilen: r.zeilen, zeit: r.zeit, probe: probe }, fertig);
     } else if (r.typ === "spiel" && window.AdventSpiele && window.AdventSpiele[r.spiel]) {
       platz.className = "as-platz";
-      if (!TEST) inhalt.insertBefore(neu("p", "rate-hinweis", "Du spielst als " + name + ". Nur ein Versuch, das Ergebnis wird automatisch versiegelt."), platz);
+      if (!probe) inhalt.insertBefore(neu("p", "rate-hinweis", "Du spielst als " + name + ". Nur ein Versuch, das Ergebnis wird automatisch versiegelt."), platz);
       // Wer ein gestartetes Spiel abbricht (Fenster zu, Seite verlassen), hat seinen Versuch verbraucht.
       var gestartet = false, abgegeben = false, abbruchWert = "nicht geschafft (abgebrochen)";
       var beiVerlassen = function () {
-        if (TEST || !gestartet || abgegeben) return;
+        if (probe || !gestartet || abgegeben) return;
         abgegeben = true;
         fetch(API, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name, tuer: ziel.tuer, antwort: abbruchWert }) }).catch(function () {});
       };
       window.addEventListener("pagehide", beiVerlassen);
-      var spiel = window.AdventSpiele[r.spiel](platz, { probe: TEST, gestartet: function () { gestartet = true; } }, function (wert) {
+      var spiel = window.AdventSpiele[r.spiel](platz, { probe: probe, gestartet: function () { gestartet = true; } }, function (wert) {
         abgegeben = true;
         window.removeEventListener("pagehide", beiVerlassen);
         fertig(wert);
@@ -331,11 +354,25 @@
       aktivesSpiel = { stopp: function () {
         spiel.stopp();
         window.removeEventListener("pagehide", beiVerlassen);
-        if (!TEST && gestartet && !abgegeben) { abgegeben = true; abgeben(ziel, name, abbruchWert, function () {}); }
+        if (!probe && gestartet && !abgegeben) { abgegeben = true; abgeben(ziel, name, abbruchWert, function () {}); }
       } };
     } else {
       platz.appendChild(neu("p", "rate-meldung fehler", "Dieses Spiel gibt es (noch) nicht."));
     }
+  }
+
+  // ---------- Übungsrunden (nach dem ersten, gewerteten Versuch) ----------
+  function uebungKnopf(ziel, name, r, erste, form) {
+    var b = neu("button", "rate-knopf ak-nochmal", "🔁 Nochmal spielen (zählt nicht)"); b.type = "button";
+    b.addEventListener("click", function () { uebungStarten(ziel, name, r, erste, form); });
+    return b;
+  }
+  function uebungStarten(ziel, name, r, erste, form) {
+    zeige("Türchen " + ziel.tuer + ": " + r.titel + " (Übung)", r.typ === "puzzle");
+    var hinweis = neu("p", "ak-uebung-hinweis", "🔁 Übungsrunde: Du kannst so oft spielen, wie du willst, aber nichts davon zählt. In die Wertung geht dein erster Versuch: " + erste + ".");
+    inhalt.appendChild(hinweis);
+    if (r.typ === "keks") inhalt.appendChild(neu("p", "", "Such dir eine Form aus:"));
+    miniSpiel(ziel, name, r, { erste: erste, form: form });
   }
 
   // ---------- Testmodus ----------

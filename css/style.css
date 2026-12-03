@@ -634,3 +634,8 @@ body.advent .rangliste td:last-child { text-align: right; }
 .pz-fertig .pz-brett { border-color: #9dffb0; }
 .pz-vorbei .pz-teil { filter: grayscale(.8); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .kr-stoerer { animation-name: kr-rechts !important; } .kr-knapp .kr-uhr { animation: none; } }
+/* Adventskalender: Übungsrunden */
+.ak-uebung-hinweis { background: #fff3b0; color: #222; border-left: 6px solid #c1121f; padding: 8px 12px; font-weight: bold; }
+.ak-uebung { border-style: dotted; }
+.ak-formwahl { justify-content: flex-start; margin: 0 0 8px; }
+.ak-formwahl .pong-chip.aktiv { background: #c1121f; color: #fff; }
