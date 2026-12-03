@@ -41,7 +41,7 @@ export const RAETSEL = {
       "Raum 410 pflegt beste diplomatische Beziehungen zu seinen direkten Nachbarn. Die Grenze wird täglich mehrfach friedlich überquert, meist auf dem Weg zur Kaffeemaschine.",
       "Ein Mitglied der Nachbarschaft behauptet übrigens steif und fest, der echte Joni zu sein. Die Geschäftsleitung sieht das bekanntlich anders."
     ],
-    frage: "Wie viele Personen sind die direkten Zimmernachbarn von Raum 410?"
+    frage: "Wie viele Personen sind die direkten Zimmernachbarn von Raum 410 in Richtung Osten?"
   },
   5: {
     titel: "Wo wohnen wir eigentlich?",
