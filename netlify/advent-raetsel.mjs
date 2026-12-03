@@ -131,10 +131,10 @@ export const RAETSEL = {
   12: {
     titel: "JJ in Einzelteilen",
     typ: "puzzle",
-    bild: "img/puzzle-jj.webp",
+    bild: "img/jj-nein.webp",
     spalten: 4,
     zeilen: 4,
-    zeit: 45,
+    zeit: 80,
     text: [
       "Ein Wichtel ist mit einem Foto von JJ gestolpert. Jetzt liegt JJ in 16 Teilen auf dem Boden der Werkstatt.",
       "Setz ihn wieder zusammen, bevor die Zeit abläuft! Zieh die Teile in den Rahmen. Wenn alles an der richtigen Stelle liegt, hast du gewonnen."
