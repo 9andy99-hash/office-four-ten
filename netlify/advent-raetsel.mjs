@@ -114,7 +114,7 @@ export const RAETSEL = {
       "So geht's: Schlage die Kaffeeliste auf. Die Maschine brummt, und nach einer zufälligen Wartezeit erscheint ein Getränk. Es kommen insgesamt fünf Getränke.",
       "☕ Kaffee (Tasse auf braunem Hintergrund): SOFORT einen Strich setzen, also auf das große Feld tippen oder klicken (oder Leertaste). Deine Reaktionszeit wird gemessen.",
       "🫖 Tee (Teekanne auf grünem Hintergrund): NICHT klicken! Tee kommt nicht auf die Kaffeeliste. Wer einen Tee abstreicht, ist sofort raus. Ebenso raus ist, wer einen Strich setzt, bevor überhaupt ein Getränk erscheint.",
-      "Bestanden hat, wer keinen Fehlstrich macht und bei den Kaffees im Schnitt höchstens 400 Millisekunden braucht. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+      "Bestanden hat, wer keinen Fehlstrich macht und bei den Kaffees im Schnitt höchstens 600 Millisekunden braucht. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
     ]
   },
   // Fr 11.12.

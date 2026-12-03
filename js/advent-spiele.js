@@ -205,7 +205,7 @@
   //  3) Kaffeestrich Reaktionstest: bei Kaffee sofort Strich, bei Tee nicht
   // ============================================================
   function kaffee(behaelter, opt, fertig) {
-    var GRENZE = 400;        // Durchschnitt in ms, der höchstens erreicht werden darf
+    var GRENZE = 600;        // Durchschnitt in ms, der höchstens erreicht werden darf
     var TEE_ZEIT = 1100;     // so lange bleibt ein Tee stehen
     var KAFFEE_MAX = 1500;   // so lange wartet ein Kaffee höchstens
     var signale = ["kaffee", "kaffee", "kaffee", "tee", "tee"];
@@ -236,10 +236,10 @@
       if (aus) return;
       zustand = signale[nr]; gezeigt = performance.now();
       if (zustand === "kaffee") {
-        bild.textContent = "☕"; text.textContent = "KAFFEE! STRICH!"; feld.className = "as-kaffee kaffee";
+        bild.textContent = "☕"; text.textContent = "KAFFEE"; feld.className = "as-kaffee kaffee";
         t = setTimeout(function () { zeiten.push(KAFFEE_MAX); striche.textContent += "|"; weiter(); }, KAFFEE_MAX);
       } else {
-        bild.textContent = "🫖"; text.textContent = "TEE – kein Strich!"; feld.className = "as-kaffee tee";
+        bild.textContent = "🫖"; text.textContent = "TEE"; feld.className = "as-kaffee tee";
         t = setTimeout(weiter, TEE_ZEIT);
       }
     }

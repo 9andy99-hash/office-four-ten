@@ -56,7 +56,10 @@ export const LOESUNGEN = {
       "Bestanden hat, wer dem Weihnachtsmann wenigstens einen Punkt abgenommen hat."
     ]
   },
-  // 7: Lösung fehlt noch (Treppe)
+  7: {
+    antwort: "20",
+    erklaerung: ["Vom Boden des 4. Stocks bis zum Boden des 5. Stocks sind es nach der vereinbarten Zählweise 20 Stufen, Zwischenpodest und letzter Schritt eingeschlossen."]
+  },
   8: {
     antwort: "geschafft",
     anzeige: "mehr als 50 WPM",
@@ -64,15 +67,21 @@ export const LOESUNGEN = {
       "Bestanden hat, wer in 60 Sekunden mehr als 50 Wörter pro Minute geschafft hat."
     ]
   },
-  // 9: Lösung fehlt noch (Nachbarn)
+  9: {
+    antwort: "3",
+    erklaerung: ["Östlich von Raum 410 sitzen 3 Personen. Ob einer davon der echte Joni ist, bleibt offen."]
+  },
   10: {
     antwort: "geschafft",
-    anzeige: "kein Fehlstrich, Schnitt höchstens 400 ms",
+    anzeige: "kein Fehlstrich, Schnitt höchstens 600 ms",
     erklaerung: [
-      "Bestanden hat, wer keinen Tee abgestrichen hat und bei den Kaffees im Schnitt höchstens 400 Millisekunden brauchte."
+      "Bestanden hat, wer keinen Tee abgestrichen hat und bei den Kaffees im Schnitt höchstens 600 Millisekunden brauchte."
     ]
   },
-  // 11: Lösung fehlt noch (Hausnummer)
+  11: {
+    antwort: "1",
+    erklaerung: ["Das IBT hat die Hausnummer 1. Einfacher kann man es sich eigentlich nicht merken."]
+  },
   12: {
     antwort: "geschafft",
     anzeige: "JJ rechtzeitig zusammengesetzt",
