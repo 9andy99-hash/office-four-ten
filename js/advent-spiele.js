@@ -202,15 +202,15 @@
   }
 
   // ============================================================
-  //  3) Kaffeestrich Reaktionstest: bei Kaffee sofort Strich, bei Mate nicht
+  //  3) Kaffeestrich Reaktionstest: bei Kaffee sofort Strich, bei Tee nicht
   // ============================================================
   function kaffee(behaelter, opt, fertig) {
     var GRENZE = 400;        // Durchschnitt in ms, der höchstens erreicht werden darf
-    var MATE_ZEIT = 1100;    // so lange bleibt eine Mate stehen
+    var TEE_ZEIT = 1100;     // so lange bleibt ein Tee stehen
     var KAFFEE_MAX = 1500;   // so lange wartet ein Kaffee höchstens
-    var signale = ["kaffee", "kaffee", "kaffee", "mate", "mate"];
+    var signale = ["kaffee", "kaffee", "kaffee", "tee", "tee"];
     for (var i = signale.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = signale[i]; signale[i] = signale[j]; signale[j] = x; }
-    if (signale[0] === "mate") { var k = signale.indexOf("kaffee"); signale[k] = "mate"; signale[0] = "kaffee"; }
+    if (signale[0] === "tee") { var k = signale.indexOf("kaffee"); signale[k] = "tee"; signale[0] = "kaffee"; }
 
     var feld = neu("button", "as-kaffee");
     feld.type = "button";
@@ -239,8 +239,8 @@
         bild.textContent = "☕"; text.textContent = "KAFFEE! STRICH!"; feld.className = "as-kaffee kaffee";
         t = setTimeout(function () { zeiten.push(KAFFEE_MAX); striche.textContent += "|"; weiter(); }, KAFFEE_MAX);
       } else {
-        bild.textContent = "🧉"; text.textContent = "Mate …"; feld.className = "as-kaffee mate";
-        t = setTimeout(weiter, MATE_ZEIT);
+        bild.textContent = "🫖"; text.textContent = "TEE – kein Strich!"; feld.className = "as-kaffee tee";
+        t = setTimeout(weiter, TEE_ZEIT);
       }
     }
     function klick(e) {
@@ -248,7 +248,7 @@
       if (aus || feld.disabled || nr < 0 || zustand === "pause") return;
       clearTimeout(t);
       if (zustand === "warten") return schluss(false, "Fehlstrich! Strich gesetzt, bevor überhaupt ein Kaffee da war. Das gilt als Betrugsversuch.");
-      if (zustand === "mate") return schluss(false, "Das war eine Mate! Kaltgetränke kommen auf die andere Liste.");
+      if (zustand === "tee") return schluss(false, "Das war ein Tee! Tee kommt nicht auf die Kaffeeliste.");
       if (zustand === "kaffee") {
         zeiten.push(Math.round(performance.now() - gezeigt));
         striche.textContent += "|";
@@ -261,12 +261,12 @@
       aus = true; clearTimeout(t); feld.disabled = true;
       var schnitt = zeiten.length ? Math.round(zeiten.reduce(function (a, b) { return a + b; }, 0) / zeiten.length) : 0;
       var ok = sauber && schnitt <= GRENZE;
-      feld.className = "as-kaffee " + (ok ? "kaffee" : "mate");
+      feld.className = "as-kaffee " + (ok ? "kaffee" : "tee");
       bild.textContent = ok ? "🏆" : "🚫";
       text.textContent = ok ? "Vorbildliche Strichführung!" : "Kaffeeliste gesperrt";
       if (!sauber) {
         ergebnisZeigen(behaelter, false, "Disqualifiziert", warum);
-        fertig("nicht geschafft (" + (zustand === "mate" ? "Mate gestrichen" : "Fehlstrich") + ")");
+        fertig("nicht geschafft (" + (zustand === "tee" ? "Tee gestrichen" : "Fehlstrich") + ")");
       } else {
         ergebnisZeigen(behaelter, ok, "Ø " + schnitt + " ms",
           ok ? "☕ Geschafft! Schneller und ehrlicher hat noch niemand Striche gesetzt." : "🐌 Zu langsam. Erlaubt sind höchstens " + GRENZE + " ms im Schnitt. Einzelzeiten: " + zeiten.join(", ") + " ms");
