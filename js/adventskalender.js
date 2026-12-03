@@ -199,6 +199,7 @@
     }
 
     if (r.typ === "keks") return keksSpielen(n, name, r);
+    if (r.typ === "spiel" && window.AdventSpiele && window.AdventSpiele[r.spiel]) return miniSpielen(n, name, r);
 
     var form = neu("form", "ak-antwort");
     form.setAttribute("autocomplete", "off");
@@ -261,6 +262,70 @@
       senden();
     });
   }
+
+  // Ergebnis eines Spiels senden (mit Knopf zum erneuten Senden, falls die Verbindung hakt)
+  function ergebnisSenden(n, name, wert, meldung) {
+    meldung.className = "rate-meldung fehler";
+    meldung.textContent = "";
+    fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name, tuer: n, antwort: wert }) })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { meldung.textContent = x.j.fehler || "Das hat nicht geklappt."; return; }
+        merkeErledigt(name, n);
+        tuerenMalen();
+        meldung.className = "rate-meldung ok";
+        meldung.textContent = "Ergebnis versiegelt. Die Auflösung gibt es am 24.12. um 24 Uhr.";
+        laden();
+      })
+      .catch(function () {
+        meldung.textContent = "Verbindung klappt gerade nicht. ";
+        var nochmal = neu("button", "rate-knopf", "Ergebnis nochmal senden"); nochmal.type = "button";
+        nochmal.addEventListener("click", function () { ergebnisSenden(n, name, wert, meldung); });
+        meldung.appendChild(nochmal);
+      });
+  }
+
+  function miniSpielen(n, name, r) {
+    inhalt.appendChild(neu("p", "rate-hinweis", "Du spielst als " + name + ". Nur ein Versuch, das Ergebnis wird automatisch versiegelt."));
+    var platz = neu("div", "as-platz");
+    inhalt.appendChild(platz);
+    var meldung = neu("p", "rate-meldung", "");
+    inhalt.appendChild(meldung);
+    // Wer ein gestartetes Spiel abbricht (Fenster zu, Seite verlassen), hat seinen Versuch verbraucht.
+    var gestartet = false, abgegeben = false;
+    var abbruchWert = "nicht geschafft (abgebrochen)";
+    var beiVerlassen = function () {
+      if (!gestartet || abgegeben) return;
+      abgegeben = true;
+      fetch(API, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name, tuer: n, antwort: abbruchWert }) }).catch(function () {});
+    };
+    window.addEventListener("pagehide", beiVerlassen);
+    var spiel = window.AdventSpiele[r.spiel](platz, { gestartet: function () { gestartet = true; } }, function (wert) {
+      abgegeben = true;
+      window.removeEventListener("pagehide", beiVerlassen);
+      ergebnisSenden(n, name, wert, meldung);
+    });
+    aktivesSpiel = { stopp: function () {
+      spiel.stopp();
+      window.removeEventListener("pagehide", beiVerlassen);
+      if (gestartet && !abgegeben) { abgegeben = true; ergebnisSenden(n, name, abbruchWert, neu("p")); merkeErledigt(name, n); tuerenMalen(); }
+    } };
+  }
+
+  // Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong)
+  var probe = (location.search.match(/[?&]probe=(\w+)/) || [])[1];
+  function spielProbe(art) {
+    spielStopp();
+    zeige("Probelauf: " + art + " (wird nicht gespeichert)");
+    var platz = neu("div", "as-platz");
+    inhalt.appendChild(platz);
+    aktivesSpiel = window.AdventSpiele[art](platz, { probe: true }, function () {
+      var b = neu("button", "rate-knopf", "Nochmal ↻"); b.type = "button";
+      b.addEventListener("click", function () { spielProbe(art); });
+      inhalt.appendChild(b);
+    });
+  }
+  if (probe && window.AdventSpiele && window.AdventSpiele[probe]) spielProbe(probe);
 
   // Probelauf ohne Speichern: adventskalender.html?keksprobe
   function keksProbe(keksForm) {

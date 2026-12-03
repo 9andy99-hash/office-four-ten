@@ -540,3 +540,39 @@ body.advent .keks-anleitung { color: #e6efe7; }
 .advent-kopf .advent-titel { overflow-wrap: normal; font-size: clamp(26px, 7vw, 66px); }
 .mistel { margin-top: -10px; }
 @media (max-width: 640px) { .mistel.rechts { display: none; } .mistel { width: 40px; } }
+
+/* Adventskalender Mini Games (js/advent-spiele.js) */
+.as-platz { margin-top: 10px; }
+.as-start { display: block; margin: 10px auto; font-size: 22px; }
+.as-hinweis { color: #ccc; text-align: center; }
+.as-tipp { margin: 10px 0; }
+.as-tipp .tipp-woerter { font-size: 22px; }
+.as-zeilen { position: relative; transition: transform .15s; }
+.as-zeilen span { padding: 0 2px; border-radius: 3px; }
+.as-zeilen .aktuell { background: #ddd; }
+.as-zeilen .aktuell.fehler { background: #ff2d55; color: #fff; }
+.as-zeilen .ok { color: #0a8a2a; }
+.as-zeilen .falsch { color: #d0002a; text-decoration: line-through; }
+.as-ergebnis { margin: 14px 0 6px; padding: 12px; text-align: center; border: 3px solid; }
+.as-ergebnis.ok { border-color: #0f0; }
+.as-ergebnis.falsch { border-color: #ff2d55; }
+.as-ergebnis b { display: block; font: 48px/1 "Bangers", Impact, sans-serif; letter-spacing: 2px; color: #ffd700; }
+.as-ergebnis span { display: block; margin-top: 6px; }
+.as-giessen { display: flex; align-items: flex-end; justify-content: center; gap: 18px; margin: 10px 0; }
+.as-pflanze { font-size: 64px; line-height: 1; transition: transform .3s; }
+.as-giessen.laeuft .as-pflanze { transform: rotate(-6deg); }
+.as-topf { position: relative; width: 90px; height: 220px; border: 4px solid #a0522d; border-top: 0; border-radius: 0 0 18px 18px; background: #3b2412; overflow: hidden; }
+.as-wasser { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(#4fc3ff, #0a84ff); }
+.as-ziel { position: absolute; left: 0; right: 0; border-top: 3px dashed #0f0; border-bottom: 3px dashed #0f0; background: rgba(0, 255, 0, .25); }
+.as-prozent { font: 36px "Bangers", Impact, sans-serif; color: #fff; min-width: 80px; }
+.as-giessen.ok .as-prozent { color: #0f0; }
+.as-giessen.falsch .as-prozent { color: #ff2d55; }
+.as-halten { display: block; margin: 8px auto; font-size: 22px; padding: 16px 22px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.as-kaffee { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 220px; margin: 10px 0; background: #222; color: #fff; border: 4px solid #555; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; font: inherit; }
+.as-kaffee:disabled { cursor: default; }
+.as-kaffee.kaffee { background: #3b2412; border-color: #ffd700; }
+.as-kaffee.mate { background: #12301b; border-color: #1f7a3a; }
+.as-kaffee-bild { font-size: 80px; line-height: 1.1; }
+.as-kaffee-text { font: 30px "Bangers", Impact, sans-serif; letter-spacing: 1px; }
+.as-striche { font: 32px "Courier New", monospace; color: #ffd700; letter-spacing: 6px; min-height: 1.2em; }
+.as-pong { display: block; width: 100%; height: auto; margin: 10px 0 4px; border: 3px solid #ffd700; background: #0b1a33; cursor: none; }

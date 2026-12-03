@@ -25,7 +25,7 @@ async function allePersonen(store) {
 const loesungen = () => leseLoesungen(process.env.ADVENT_LOESUNGEN);
 
 function oeffentlich(r) {
-  return { titel: r.titel, typ: r.typ, text: r.text, frage: r.frage, link: r.link };
+  return { titel: r.titel, typ: r.typ, spiel: r.spiel, text: r.text, frage: r.frage, link: r.link };
 }
 
 export default async (req) => {

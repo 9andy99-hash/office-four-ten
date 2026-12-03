@@ -29,6 +29,9 @@ export const vorbei = (jetzt) => jetzt >= ENTHUELLUNG;
 // Plätzchen Spiel: z. B. "geschafft (Stern)" oder "zerbrochen (Regenschirm)"
 export const KEKS_ANTWORT = /^(geschafft|zerbrochen) \((Kreis|Viereck|Stern|Regenschirm)\)$/;
 
+// Mini Games (Typ "spiel"): z. B. "geschafft (54 WPM)" oder "nicht geschafft (Fehlstrich)"
+export const SPIEL_ANTWORT = /^(geschafft|nicht geschafft) \([^()]{1,40}\)$/;
+
 export function normAntwort(roh, typ) {
   if (typeof roh !== "string" && typeof roh !== "number") return "";
   let a = String(roh).replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim();
@@ -51,6 +54,7 @@ export function neueAntwort(body, raetsel, person, jetzt) {
   if (!antwort) return { status: 400, fehler: "Bitte eine Antwort eingeben." };
   if (r.typ === "zahl" && !/^-?\d+([.,]\d+)?$/.test(antwort)) return { status: 400, fehler: "Bitte nur eine Zahl eingeben." };
   if (r.typ === "keks" && !KEKS_ANTWORT.test(antwort)) return { status: 400, fehler: "Ungültiges Ergebnis." };
+  if (r.typ === "spiel" && !SPIEL_ANTWORT.test(antwort)) return { status: 400, fehler: "Ungültiges Ergebnis." };
   const neu = {
     name: person ? person.name : name,
     antworten: { ...((person && person.antworten) || {}), [tuer]: { antwort, zeit: jetzt } }

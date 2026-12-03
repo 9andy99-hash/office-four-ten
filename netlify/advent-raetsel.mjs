@@ -2,7 +2,9 @@
 // erst ab seinem Tag heraus. KEINE Lösungen hier eintragen, das Repo ist öffentlich!
 // Lösungen gehören in die Netlify Umgebungsvariable ADVENT_LOESUNGEN.
 //
-// typ: "zahl" (nur Zahlen) oder "text" (freie Antwort)
+// typ: "zahl" (nur Zahlen), "text" (freie Antwort), "keks" (Plätzchen Spiel) oder
+//      "spiel" mit spiel: "tippen" | "giessen" | "kaffee" | "pong" (js/advent-spiele.js),
+//      Antwort ist dann "geschafft (…)" oder "nicht geschafft (…)", Lösung also "geschafft"
 // link (optional): eigene Seite für ein Mini Game, dann erscheint ein Knopf dorthin
 
 export const RAETSEL = {
@@ -35,6 +37,17 @@ export const RAETSEL = {
     frage: "Wie viele Blätter hat die Pflanze, die räumlich und gedanklich die beiden jungen Forscher voneinander trennt?"
   },
   4: {
+    titel: "Die Wunschzettel Sekretariatsprüfung",
+    typ: "spiel",
+    spiel: "tippen",
+    text: [
+      "Der Weihnachtsmann ertrinkt in Wunschzetteln und sucht dringend Verstärkung für sein Sekretariat. Voraussetzung: zehn flinke Finger.",
+      "So geht's: Nach dem Start erscheinen Wörter (diesmal mit weihnachtlichem Einschlag). Tippe sie ins Eingabefeld und schließe jedes Wort mit der Leertaste ab. Die 60 Sekunden laufen ab deinem ersten Buchstaben.",
+      "Gezählt werden nur richtig getippte Wörter: WPM = richtige Anschläge (inklusive Leerzeichen) geteilt durch 5. Bestanden hat, wer MEHR als 50 WPM schafft.",
+      "Achtung: Du hast genau einen Versuch. Wer das Fenster während des Tests schließt, hat ihn verbraucht. Zum Aufwärmen gibt es das normale Tippspiel unter Office Games. Am besten an einem Rechner mit richtiger Tastatur spielen."
+    ]
+  },
+  5: {
     titel: "Gute Nachbarschaft",
     typ: "zahl",
     text: [
@@ -43,7 +56,7 @@ export const RAETSEL = {
     ],
     frage: "Wie viele Personen sind die direkten Zimmernachbarn von Raum 410 in Richtung Osten?"
   },
-  5: {
+  6: {
     titel: "Wo wohnen wir eigentlich?",
     typ: "zahl",
     text: [
@@ -52,7 +65,7 @@ export const RAETSEL = {
     ],
     frage: "Welche Hausnummer hat das IBT in seiner Postanschrift? (Gemeint ist die Hausnummer der Straße, nicht die KIT Gebäudenummer.)"
   },
-  6: {
+  7: {
     titel: "Der Aufstieg",
     typ: "zahl",
     text: [
@@ -61,7 +74,7 @@ export const RAETSEL = {
     ],
     frage: "Wie viele Stufen sind es nach dieser Zählweise vom Boden des 4. Stocks bis zum Boden des 5. Stocks?"
   },
-  7: {
+  8: {
     titel: "Die Gästeliste",
     typ: "zahl",
     text: [
@@ -69,5 +82,39 @@ export const RAETSEL = {
       "Wer die Office News aufmerksam liest, ist heute klar im Vorteil."
     ],
     frage: "Wie viele Personen nahmen an der Office Party teil?"
+  },
+  11: {
+    titel: "Der grüne Daumen",
+    typ: "spiel",
+    spiel: "giessen",
+    text: [
+      "Die Pflanzen von Raum 410 haben Durst. Heute darfst du gießen, aber mit Gefühl.",
+      "So geht's: Nimm die Gießkanne auf und halte dann den Gießen Knopf gedrückt (oder die Leertaste). Solange du drückst, fließt Wasser in den Topf, und zwar immer schneller. Sobald du loslässt, ist Schluss. Du darfst nur EINMAL drücken.",
+      "Ziel ist der grün markierte Bereich am Topf. Zu wenig Wasser, und die Pflanze verdurstet. Zu viel, und sie ertrinkt.",
+      "Wichtig: Die Kanne tropft nach dem Loslassen noch kurz nach. Plane das ein! Es gibt nur einen Versuch, wer abbricht, hat ihn verbraucht."
+    ]
+  },
+  15: {
+    titel: "Die Strichliste",
+    typ: "spiel",
+    spiel: "kaffee",
+    text: [
+      "Ehrlichkeit an der Kaffeemaschine ist die Grundlage jeder funktionierenden Arbeitsgruppe. Heute wird getestet, wie schnell und gewissenhaft du deine Striche setzt.",
+      "So geht's: Schlage die Kaffeeliste auf. Die Maschine brummt, und nach einer zufälligen Wartezeit erscheint ein Getränk. Es kommen insgesamt fünf Getränke.",
+      "☕ Kaffee: SOFORT einen Strich setzen, also auf das große Feld tippen oder klicken (oder Leertaste). Deine Reaktionszeit wird gemessen.",
+      "🧉 Mate: NICHT klicken! Kaltgetränke gehören auf die andere Liste. Wer eine Mate abstreicht, ist sofort raus. Ebenso raus ist, wer einen Strich setzt, bevor überhaupt ein Getränk erscheint.",
+      "Bestanden hat, wer keinen Fehlstrich macht und bei den Kaffees im Schnitt höchstens 400 Millisekunden braucht. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
+  },
+  20: {
+    titel: "Das Duell am Nordpol",
+    typ: "spiel",
+    spiel: "pong",
+    text: [
+      "Der Weihnachtsmann hat sich die Pingpong Rangliste von Raum 410 angesehen und war wenig beeindruckt. Er fordert euch heraus.",
+      "So geht's: Du spielst links (grüner Schläger), der Weihnachtsmann rechts. Steuere deinen Schläger mit der Maus oder dem Finger direkt auf dem Spielfeld, oder mit den Pfeiltasten (bzw. W und S). Der Ball wird mit jedem Treffer schneller.",
+      "Gespielt wird, bis einer 5 Punkte hat. Bestanden hat, wer dem Weihnachtsmann mindestens EINEN Punkt abnimmt. Er ist allerdings nicht mehr der Jüngste, und schnelle Bälle in die Ecken mag er gar nicht.",
+      "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
   }
 };
