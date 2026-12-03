@@ -1,13 +1,15 @@
-// Rätsel des Adventskalenders. Nur der Server liest diese Datei und gibt ein Rätsel
-// erst ab seinem Tag heraus. KEINE Lösungen hier eintragen, das Repo ist öffentlich!
-// Lösungen gehören in die Netlify Umgebungsvariable ADVENT_LOESUNGEN.
+// Rätsel des Adventskalenders. Der Server gibt ein Rätsel erst ab seinem Tag heraus.
+// Lösungen stehen in advent-loesungen.mjs (gleiche Türchen Nummer).
+// Neue Rätsel bitte erst in advent-sammlung.mjs sammeln, dann hier verteilen.
 //
-// typ: "zahl" (nur Zahlen), "text" (freie Antwort), "keks" (Plätzchen Spiel) oder
-//      "spiel" mit spiel: "tippen" | "giessen" | "kaffee" | "pong" (js/advent-spiele.js),
+// typ: "zahl" (nur Zahlen), "text" (freie Antwort), "keks" (Plätzchen Spiel, js/keks.js),
+//      "kopfrechnen" (js/kopfrechnen.js, zeitAufgabe), "puzzle" (js/puzzle.js, bild/spalten/zeilen/zeit)
+//      oder "spiel" mit spiel: "tippen" | "giessen" | "kaffee" | "pong" (js/advent-spiele.js),
 //      Antwort ist dann "geschafft (…)" oder "nicht geschafft (…)", Lösung also "geschafft"
 // link (optional): eigene Seite für ein Mini Game, dann erscheint ein Knopf dorthin
 
 export const RAETSEL = {
+  // Di 1.12.
   1: {
     titel: "Ein klassischer Weihnachtsarbeitstag",
     typ: "zahl",
@@ -19,6 +21,7 @@ export const RAETSEL = {
     ],
     frage: "Wie viele vertikale Striche wurden von den beiden Kollegen an diesem Tag gemacht?"
   },
+  // Mi 2.12.
   2: {
     titel: "Die Plätzchen Prüfung",
     typ: "keks",
@@ -27,6 +30,7 @@ export const RAETSEL = {
       "Deine Aufgabe: Schneide die Form sauber aus, in einem Zug und ohne die Linie zu verlassen. Du hast genau einen Versuch."
     ]
   },
+  // Do 3.12.
   3: {
     titel: "Hausbesuch",
     typ: "zahl",
@@ -36,7 +40,50 @@ export const RAETSEL = {
     ],
     frage: "Wie viele Blätter hat die Pflanze, die räumlich und gedanklich die beiden jungen Forscher voneinander trennt?"
   },
+  // Fr 4.12.
   4: {
+    titel: "Die Gästeliste",
+    typ: "zahl",
+    text: [
+      "Am 20.11.2026 fand die erste offizielle Office Party in Raum 410 statt. Die Gästeliste war kurz, aber hochkarätig.",
+      "Wer die Office News aufmerksam liest, ist heute klar im Vorteil."
+    ],
+    frage: "Wie viele Personen nahmen an der Office Party teil?"
+  },
+  // Sa 5.12.
+  5: {
+    titel: "Rentier Rechnen",
+    typ: "kopfrechnen",
+    zeitAufgabe: 8,
+    text: [
+      "Die Rentiere haben Ausgang und sind völlig außer Rand und Band. Ausgerechnet heute muss der Weihnachtsmann seine Buchhaltung machen.",
+      "Gleich kommen 10 kleine Aufgaben, eine nach der anderen. Tippe jeweils so schnell du kannst die richtige Antwort ein. Lass dich nicht ablenken."
+    ]
+  },
+  // So 6.12.
+  6: {
+    titel: "Das Duell am Nordpol",
+    typ: "spiel",
+    spiel: "pong",
+    text: [
+      "Der Weihnachtsmann hat sich die Pingpong Rangliste von Raum 410 angesehen und war wenig beeindruckt. Er fordert euch heraus.",
+      "So geht's: Du spielst links (grüner Schläger), der Weihnachtsmann rechts. Steuere deinen Schläger mit der Maus oder dem Finger direkt auf dem Spielfeld, oder mit den Pfeiltasten (bzw. W und S). Der Ball wird mit jedem Treffer schneller.",
+      "Gespielt wird, bis einer 5 Punkte hat. Bestanden hat, wer dem Weihnachtsmann mindestens EINEN Punkt abnimmt. Er ist allerdings nicht mehr der Jüngste, und schnelle Bälle in die Ecken mag er gar nicht.",
+      "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
+  },
+  // Mo 7.12.
+  7: {
+    titel: "Der Aufstieg",
+    typ: "zahl",
+    text: [
+      "Wer zwischen dem 4. und dem 5. Stock pendelt, kennt sie gut: die Treppe. Aber wer hat sie je gezählt?",
+      "Damit es keinen Streit gibt, gilt folgende Zählweise: Gezählt wird jedes Mal, wenn es eine Stufe nach oben geht, also jeder Höhensprung Δh > 0. Das große Zwischenpodest, auf dem man sich umdreht, zählt als Stufe mit. Der letzte Schritt hinauf auf den Boden des 5. Stocks zählt ebenfalls mit. Der Boden des 4. Stocks, auf dem man losgeht, zählt nicht."
+    ],
+    frage: "Wie viele Stufen sind es nach dieser Zählweise vom Boden des 4. Stocks bis zum Boden des 5. Stocks?"
+  },
+  // Di 8.12.
+  8: {
     titel: "Die Wunschzettel Sekretariatsprüfung",
     typ: "spiel",
     spiel: "tippen",
@@ -47,7 +94,8 @@ export const RAETSEL = {
       "Achtung: Du hast genau einen Versuch. Wer das Fenster während des Tests schließt, hat ihn verbraucht. Zum Aufwärmen gibt es das normale Tippspiel unter Office Games. Am besten an einem Rechner mit richtiger Tastatur spielen."
     ]
   },
-  5: {
+  // Mi 9.12.
+  9: {
     titel: "Gute Nachbarschaft",
     typ: "zahl",
     text: [
@@ -56,45 +104,8 @@ export const RAETSEL = {
     ],
     frage: "Wie viele Personen sind die direkten Zimmernachbarn von Raum 410 in Richtung Osten?"
   },
-  6: {
-    titel: "Wo wohnen wir eigentlich?",
-    typ: "zahl",
-    text: [
-      "Ihr geht hier jeden Tag ein und aus. Ihr bekommt hier Post. Ihr habt die Adresse vermutlich schon hundertmal in eine Mail Signatur oder ein Formular getippt.",
-      "Heute gilt: NICHT NACHSCHAUEN. Kein Google, keine Mail Signatur, kein Blick auf das Klingelschild. Der Weihnachtsmann sieht alles."
-    ],
-    frage: "Welche Hausnummer hat das IBT in seiner Postanschrift? (Gemeint ist die Hausnummer der Straße, nicht die KIT Gebäudenummer.)"
-  },
-  7: {
-    titel: "Der Aufstieg",
-    typ: "zahl",
-    text: [
-      "Wer zwischen dem 4. und dem 5. Stock pendelt, kennt sie gut: die Treppe. Aber wer hat sie je gezählt?",
-      "Damit es keinen Streit gibt, gilt folgende Zählweise: Gezählt wird jedes Mal, wenn es eine Stufe nach oben geht, also jeder Höhensprung Δh > 0. Das große Zwischenpodest, auf dem man sich umdreht, zählt als Stufe mit. Der letzte Schritt hinauf auf den Boden des 5. Stocks zählt ebenfalls mit. Der Boden des 4. Stocks, auf dem man losgeht, zählt nicht."
-    ],
-    frage: "Wie viele Stufen sind es nach dieser Zählweise vom Boden des 4. Stocks bis zum Boden des 5. Stocks?"
-  },
-  8: {
-    titel: "Die Gästeliste",
-    typ: "zahl",
-    text: [
-      "Am 20.11.2026 fand die erste offizielle Office Party in Raum 410 statt. Die Gästeliste war kurz, aber hochkarätig.",
-      "Wer die Office News aufmerksam liest, ist heute klar im Vorteil."
-    ],
-    frage: "Wie viele Personen nahmen an der Office Party teil?"
-  },
-  11: {
-    titel: "Der grüne Daumen",
-    typ: "spiel",
-    spiel: "giessen",
-    text: [
-      "Die Pflanzen von Raum 410 haben Durst. Heute darfst du gießen, aber mit Gefühl.",
-      "So geht's: Nimm die Gießkanne auf und halte dann den Gießen Knopf gedrückt (oder die Leertaste). Solange du drückst, fließt Wasser in den Topf, und zwar immer schneller. Sobald du loslässt, ist Schluss. Du darfst nur EINMAL drücken.",
-      "Ziel ist der grün markierte Bereich am Topf. Zu wenig Wasser, und die Pflanze verdurstet. Zu viel, und sie ertrinkt.",
-      "Wichtig: Die Kanne tropft nach dem Loslassen noch kurz nach. Plane das ein! Es gibt nur einen Versuch, wer abbricht, hat ihn verbraucht."
-    ]
-  },
-  15: {
+  // Do 10.12.
+  10: {
     titel: "Die Strichliste",
     typ: "spiel",
     spiel: "kaffee",
@@ -106,15 +117,39 @@ export const RAETSEL = {
       "Bestanden hat, wer keinen Fehlstrich macht und bei den Kaffees im Schnitt höchstens 400 Millisekunden braucht. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
     ]
   },
-  20: {
-    titel: "Das Duell am Nordpol",
-    typ: "spiel",
-    spiel: "pong",
+  // Fr 11.12.
+  11: {
+    titel: "Wo wohnen wir eigentlich?",
+    typ: "zahl",
     text: [
-      "Der Weihnachtsmann hat sich die Pingpong Rangliste von Raum 410 angesehen und war wenig beeindruckt. Er fordert euch heraus.",
-      "So geht's: Du spielst links (grüner Schläger), der Weihnachtsmann rechts. Steuere deinen Schläger mit der Maus oder dem Finger direkt auf dem Spielfeld, oder mit den Pfeiltasten (bzw. W und S). Der Ball wird mit jedem Treffer schneller.",
-      "Gespielt wird, bis einer 5 Punkte hat. Bestanden hat, wer dem Weihnachtsmann mindestens EINEN Punkt abnimmt. Er ist allerdings nicht mehr der Jüngste, und schnelle Bälle in die Ecken mag er gar nicht.",
-      "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+      "Ihr geht hier jeden Tag ein und aus. Ihr bekommt hier Post. Ihr habt die Adresse vermutlich schon hundertmal in eine Mail Signatur oder ein Formular getippt.",
+      "Heute gilt: NICHT NACHSCHAUEN. Kein Google, keine Mail Signatur, kein Blick auf das Klingelschild. Der Weihnachtsmann sieht alles."
+    ],
+    frage: "Welche Hausnummer hat das IBT in seiner Postanschrift? (Gemeint ist die Hausnummer der Straße, nicht die KIT Gebäudenummer.)"
+  },
+  // Sa 12.12.
+  12: {
+    titel: "JJ in Einzelteilen",
+    typ: "puzzle",
+    bild: "img/puzzle-jj.webp",
+    spalten: 4,
+    zeilen: 4,
+    zeit: 45,
+    text: [
+      "Ein Wichtel ist mit einem Foto von JJ gestolpert. Jetzt liegt JJ in 16 Teilen auf dem Boden der Werkstatt.",
+      "Setz ihn wieder zusammen, bevor die Zeit abläuft! Zieh die Teile in den Rahmen. Wenn alles an der richtigen Stelle liegt, hast du gewonnen."
+    ]
+  },
+  // So 13.12.
+  13: {
+    titel: "Der grüne Daumen",
+    typ: "spiel",
+    spiel: "giessen",
+    text: [
+      "Die Pflanzen von Raum 410 haben Durst. Heute darfst du gießen, aber mit Gefühl.",
+      "So geht's: Nimm die Gießkanne auf und halte dann den Gießen Knopf gedrückt (oder die Leertaste). Solange du drückst, fließt Wasser in den Topf, und zwar immer schneller. Sobald du loslässt, ist Schluss. Du darfst nur EINMAL drücken.",
+      "Ziel ist der grün markierte Bereich am Topf. Zu wenig Wasser, und die Pflanze verdurstet. Zu viel, und sie ertrinkt.",
+      "Wichtig: Die Kanne tropft nach dem Loslassen noch kurz nach. Plane das ein! Es gibt nur einen Versuch, wer abbricht, hat ihn verbraucht."
     ]
   }
 };
