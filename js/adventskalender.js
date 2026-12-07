@@ -103,6 +103,7 @@
     hinweis.textContent = stand.vorbei
       ? "Endstand! Ein Punkt pro richtig gelöstem Türchen."
       : "Ein Türchen zählt ab dem nächsten Tag, dann gibt es auch die Lösung. Endstand am 24.12. um 24 Uhr.";
+    hinweis.textContent += " JJ und Andy spielen außer Konkurrenz (sie haben die Rätsel gebaut) und tauchen nur in den Bestenlisten der Mini Games auf.";
   }
 
   // ---------- Bestenlisten der Mini Games ----------

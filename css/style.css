@@ -648,7 +648,7 @@ body.advent .rangliste td:last-child { text-align: right; }
 .ak-formwahl .pong-chip.aktiv { background: #c1121f; color: #fff; }
 
 /* Adventskalender: Bestenlisten der Mini Games */
-.ak-bestenlisten #ak-bestenlisten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.ak-bestenlisten #ak-bestenlisten { display: grid; gap: 22px; max-width: 640px; }
 .ak-bl h3 { font: 22px/1.1 "Bangers", Impact, sans-serif; letter-spacing: 1px; color: #ffd700; margin: 0 0 6px; }
 .ak-bl table { width: 100%; border-collapse: collapse; }
 .ak-bl td { padding: 5px 6px; border-bottom: 1px dashed rgba(255, 255, 255, .25); }

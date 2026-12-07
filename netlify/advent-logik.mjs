@@ -114,9 +114,13 @@ export function aufloesung(loesung) {
 }
 
 // Rangliste: richtige Antworten zählen nur bei schon aufgedeckten Türchen.
+// Die Macher spielen außer Konkurrenz: nicht in der Gesamtwertung, aber in den Mini Game Bestenlisten
+export const AUSSER_KONKURRENZ = ["jj", "andy"];
+
 export function uebersicht(personen, jetzt, loesungen) {
   loesungen = loesungen || {};
   return personen
+    .filter((p) => !AUSSER_KONKURRENZ.includes(nameKey(normName(p.name))))
     .map((p) => {
       const eintraege = Object.entries(p.antworten || {});
       const punkte = eintraege.filter(([t, a]) => aufgedeckt(t, jetzt) && richtig(a.antwort, loesungen[t])).length;
