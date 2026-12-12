@@ -695,3 +695,11 @@ body.advent .rangliste td:last-child { text-align: right; }
 .as-karte.paar .as-karte-vorne { background: #d8ffd8; }
 @media (prefers-reduced-motion: reduce) { .as-figur { transition: none; } .as-daneben, .as-puff::before, .as-puff i, .as-plus, .as-loch.verschneit .as-figur { animation: none; } .as-ball.fliegt { transition: none; } }
 .as-zutaten { display: block; width: 100%; height: auto; border: 3px solid #ffd700; cursor: none; }
+.as-legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 8px 0; }
+.as-leg { border: 3px solid; padding: 8px 10px; text-align: center; }
+.as-leg.ja { border-color: #0f0; }
+.as-leg.nein { border-color: #ff2d55; }
+.as-leg b { display: block; font: 20px "Bangers", Impact, sans-serif; letter-spacing: 1px; }
+.as-leg-emoji { font-size: 34px; line-height: 1.3; }
+.as-verboten { position: relative; display: inline-block; margin: 0 6px; }
+.as-verboten::after { content: ""; position: absolute; inset: -2px; border: 4px solid #ff2d55; border-radius: 50%; background: linear-gradient(45deg, transparent 46%, #ff2d55 46% 54%, transparent 54%); }

@@ -9,7 +9,7 @@ export const SAMMLUNG = {
     typ: "spiel",
     spiel: "fehler",
     text: [
-      "Skandal in Raum 410! Über Nacht ist eine Fälschung unseres Adventskalenderbilds aufgetaucht. Auf den ersten Blick sieht sie aus wie das Original, doch der Fälscher hat sich an ganz alltäglichen Dingen im Büro vergriffen. Die Weihnachtsdeko ist übrigens unverändert, die Fehler stecken im Büro selbst.",
+      "Skandal in Raum 410! Über Nacht ist eine Fälschung unseres Adventskalenderbilds aufgetaucht. Auf den ersten Blick sieht sie aus wie das Original, doch der Fälscher hat ganze Arbeit geleistet: Manche Änderungen fallen schnell auf, andere verstecken sich in ganz alltäglichen Dingen im Büro.",
       "So geht's: Du siehst das Original und die Fälschung. Insgesamt sind 8 Stellen verändert. Tippe oder klicke auf eine veränderte Stelle, egal in welchem der beiden Bilder. Gefundene Fehler werden grün eingekreist.",
       "Du hast 2 Minuten. Jeder Klick daneben kostet 3 Sekunden, also nicht wild herumklicken! Bestanden hat, wer mindestens 6 der 8 Fehler findet.",
       "Nur ein Versuch, wer abbricht, hat ihn verbraucht. Am größeren Bildschirm geht's leichter."
@@ -22,7 +22,7 @@ export const SAMMLUNG = {
     text: [
       "Die Belegschaft des Nordpols hat sich hinter den Schreibtischen von Raum 410 verschanzt. Zeit für eine Schneeballschlacht!",
       "So geht's: Hinter sechs Schreibtischen tauchen nacheinander Weihnachtsmann, Rentiere, Schneemänner und Elfen auf und verschwinden schnell wieder. Tippe oder klicke sie an, solange sie zu sehen sind.",
-      "Du hast 30 Sekunden. Bestanden hat, wer mindestens 15 Treffer landet. Daneben werfen kostet nichts.",
+      "Du hast 30 Sekunden. Bestanden hat, wer mindestens 10 Treffer landet. Daneben werfen kostet nichts.",
       "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
     ]
   },

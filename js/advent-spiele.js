@@ -435,14 +435,14 @@
   // ============================================================
   // Fehler in Pixeln auf dem 1600 x 1200 Bild (img/fehlersuche.webp ist die veränderte Fassung)
   var FEHLER = [
+    { x: 267, y: 132, r: 50 },   // Mond fehlt
+    { x: 1112, y: 478, r: 60 },  // Mütze auf dem Monitor grün
+    { x: 423, y: 590, r: 55 },   // Geschenk auf dem Tisch grün
     { x: 1477, y: 503, r: 42 },  // Steckdose rechts an der Wand fehlt
-    { x: 1067, y: 636, r: 38 },  // Computermaus fehlt
-    { x: 1104, y: 792, r: 42 },  // Griff an der Schublade fehlt
-    { x: 456, y: 107, r: 30 },   // gelbe Lampe der Lichterkette ist rosa
-    { x: 379, y: 463, r: 32 },   // Fenstergriff fehlt
-    { x: 476, y: 498, r: 40 },   // Gegenstand auf der Fensterbank fehlt
-    { x: 350, y: 395, r: 42 },   // kleiner Tannenbaum im linken Fenster fehlt
-    { x: 412, y: 647, r: 48 }    // Gegenstand unter dem Geschenk auf dem Tisch fehlt
+    { x: 1067, y: 636, r: 40 },  // Computermaus fehlt
+    { x: 456, y: 107, r: 32 },   // gelbe Lampe der Lichterkette ist rosa
+    { x: 476, y: 498, r: 42 },   // Gegenstand auf der Fensterbank fehlt
+    { x: 350, y: 395, r: 44 }    // kleiner Tannenbaum im linken Fenster fehlt
   ];
   function fehler(behaelter, opt, fertig) {
     var DAUER = 120, NOETIG = 6, STRAFE = 3;
@@ -520,7 +520,7 @@
   //  6) Schneeballschlacht: 30 s, Figuren tauchen hinter Schreibtischen auf, mindestens 15 Treffer
   // ============================================================
   function schneeball(behaelter, opt, fertig) {
-    var DAUER = 30, NOETIG = 15, FIGUREN = ["🎅", "🦌", "⛄", "🧝", "🤶"];
+    var DAUER = 30, NOETIG = 10, FIGUREN = ["🎅", "🦌", "⛄", "🧝", "🤶"];
     var timer = null, spawn = null, aus = false, ende = 0, treffer = 0, wuerfe = 0;
     var kopf = neu("div", "as-kopf");
     var info = neu("span", "", "0 Treffer");
@@ -692,7 +692,18 @@
     var ctx = canvas.getContext("2d");
     var x = W / 2, ziel = null, tasten = {}, teile = [], effekte = [], punkte = 0, gefangen = 0, fehlgriffe = 0;
     var rahmen = 0, aus = false, start = 0, letzte = 0, naechstes = 0;
-    behaelter.appendChild(neu("p", "as-hinweis", "Fange in " + DAUER + " Sekunden Zutaten mit der Schüssel. Jede Zutat +1, Barsch, Socke und Kakerlake −" + STRAFE + ". Bestanden ab " + NOETIG + " Punkten."));
+    var legende = neu("div", "as-legende");
+    var rein = neu("div", "as-leg ja");
+    rein.appendChild(neu("b", "", "✅ Rein in den Teig (+1)"));
+    rein.appendChild(neu("div", "as-leg-emoji", GUT.join(" ")));
+    var raus = neu("div", "as-leg nein");
+    raus.appendChild(neu("b", "", "🚫 Bloß nicht fangen (−" + STRAFE + ")"));
+    var verboten = neu("div", "as-leg-emoji");
+    SCHLECHT.forEach(function (e) { verboten.appendChild(neu("span", "as-verboten", e)); });
+    raus.appendChild(verboten);
+    legende.append(rein, raus);
+    behaelter.appendChild(legende);
+    behaelter.appendChild(neu("p", "as-hinweis", "Kein Fisch, keine Socke, kein Krabbeltier! " + DAUER + " Sekunden, bestanden ab " + NOETIG + " Punkten."));
     function zeichne() {
       ctx.fillStyle = "#3b2412"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "rgba(255,255,255,.06)";

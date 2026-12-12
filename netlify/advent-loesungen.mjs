@@ -100,13 +100,13 @@ export const LOESUNGEN = {
     antwort: "geschafft",
     anzeige: "mindestens 6 von 8 Fehlern gefunden",
     erklaerung: [
-      "Die 8 Fehler: Die Steckdose rechts an der Wand fehlt, die Computermaus ist weg, an einer Schublade fehlt der Griff, eine gelbe Lampe der Lichterkette ist rosa, der Fenstergriff fehlt, der Gegenstand auf der Fensterbank ist weg, im linken Fenster fehlt ein kleiner Tannenbaum und unter dem Geschenk auf dem linken Tisch liegt nichts mehr."
+      "Die 8 Fehler: Der Mond fehlt, die Mütze auf dem Monitor ist grün, das Geschenk auf dem Tisch ist grün, die Steckdose rechts an der Wand fehlt, die Computermaus ist weg, eine gelbe Lampe der Lichterkette ist rosa, der Gegenstand auf der Fensterbank ist weg und im linken Fenster fehlt ein kleiner Tannenbaum."
     ]
   },
   schneeball: {
     antwort: "geschafft",
-    anzeige: "mindestens 15 Treffer in 30 Sekunden",
-    erklaerung: ["Bestanden hat, wer in 30 Sekunden mindestens 15 Figuren getroffen hat."]
+    anzeige: "mindestens 10 Treffer in 30 Sekunden",
+    erklaerung: ["Bestanden hat, wer in 30 Sekunden mindestens 10 Figuren getroffen hat."]
   },
   memory: {
     antwort: "geschafft",
