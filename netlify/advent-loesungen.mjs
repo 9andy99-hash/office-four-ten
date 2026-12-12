@@ -113,4 +113,9 @@ export const LOESUNGEN = {
     anzeige: "alle 8 Paare in 75 Sekunden",
     erklaerung: ["Bestanden hat, wer alle 8 Paare innerhalb von 75 Sekunden gefunden hat."]
   },
+  zutaten: {
+    antwort: "geschafft",
+    anzeige: "mindestens 25 Punkte in 40 Sekunden",
+    erklaerung: ["Bestanden hat, wer in 40 Sekunden mindestens 25 Punkte gesammelt hat (Zutat +1, Barsch, Socke oder Chili −3)."]
+  },
 };

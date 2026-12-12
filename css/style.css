@@ -685,3 +685,4 @@ body.advent .rangliste td:last-child { text-align: right; }
 .as-karte.paar { border-color: #0f0; }
 .as-karte.paar .as-karte-vorne { background: #d8ffd8; }
 @media (prefers-reduced-motion: reduce) { .as-figur { transition: none; } .as-daneben, .as-platsch { animation: none; } }
+.as-zutaten { display: block; width: 100%; height: auto; border: 3px solid #ffd700; cursor: none; }

@@ -2,7 +2,7 @@
 // Jedes Spiel: AdventSpiele[name](behaelter, { probe }, fertig) -> { stopp }
 // fertig(wert) bekommt z. B. "geschafft (54 WPM)" oder "nicht geschafft (43 WPM)".
 // Lösung in ADVENT_LOESUNGEN ist dann einfach "geschafft".
-// Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong, fehler, schneeball, memory)
+// Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong, fehler, schneeball, memory, zutaten)
 (function () {
   var ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -663,5 +663,99 @@
     return { stopp: function () { aus = true; clearInterval(timer); } };
   }
 
-  window.AdventSpiele = { tippen: tippen, giessen: giessen, kaffee: kaffee, pong: pong, fehler: fehler, schneeball: schneeball, memory: memory };
+  // ============================================================
+  //  8) Plätzchen Zutaten fangen: 40 s, Schüssel unten, mindestens 25 Punkte
+  // ============================================================
+  function zutaten(behaelter, opt, fertig) {
+    var W = 600, H = 420, DAUER = 40, NOETIG = 25, STRAFE = 3, SCHUESSEL = 90;
+    var GUT = ["🥚", "🧈", "🍫", "🥜", "🍯", "🥛", "🍋"], SCHLECHT = ["🐟", "🧦", "🌶️"];
+    var canvas = neu("canvas", "as-zutaten");
+    canvas.width = W; canvas.height = H;
+    canvas.style.touchAction = "none";
+    var kopf = neu("div", "as-kopf");
+    var info = neu("span", "", "0 Punkte");
+    var uhr = neu("span", "as-uhr", "0:40");
+    kopf.append(info, uhr);
+    var ctx = canvas.getContext("2d");
+    var x = W / 2, ziel = null, tasten = {}, teile = [], effekte = [], punkte = 0, gefangen = 0, fehlgriffe = 0;
+    var rahmen = 0, aus = false, start = 0, letzte = 0, naechstes = 0;
+    behaelter.appendChild(neu("p", "as-hinweis", "Fange in " + DAUER + " Sekunden Zutaten mit der Schüssel. Jede Zutat +1, Barsch, Socke und Chili −" + STRAFE + ". Bestanden ab " + NOETIG + " Punkten."));
+    function zeichne() {
+      ctx.fillStyle = "#3b2412"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,.06)";
+      for (var i = 0; i < W; i += 40) ctx.fillRect(i, 0, 20, H);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff";
+      ctx.font = "34px serif";
+      teile.forEach(function (t) { ctx.fillText(t.e, t.x, t.y); });
+      ctx.font = "64px serif"; ctx.fillText("🥣", x, H - 34);
+      ctx.font = "bold 26px Impact, sans-serif";
+      effekte.forEach(function (f) { ctx.fillStyle = f.gut ? "rgba(0,255,0," + f.a + ")" : "rgba(255,45,85," + f.a + ")"; ctx.fillText(f.t, f.x, f.y); });
+    }
+    function schritt(jetzt) {
+      if (aus) return;
+      var dt = Math.min(0.033, (jetzt - letzte) / 1000); letzte = jetzt;
+      var vergangen = (jetzt - start) / 1000, rest = DAUER - vergangen;
+      uhr.textContent = "0:" + ("0" + Math.max(0, Math.ceil(rest))).slice(-2);
+      uhr.classList.toggle("knapp", rest <= 5);
+      if (rest <= 0) return schluss();
+      // Schüssel
+      var tempo = 620;
+      if (tasten.links) x -= tempo * dt;
+      if (tasten.rechts) x += tempo * dt;
+      if (ziel !== null) x += Math.max(-tempo * 1.6 * dt, Math.min(tempo * 1.6 * dt, ziel - x));
+      x = Math.max(SCHUESSEL / 2, Math.min(W - SCHUESSEL / 2, x));
+      // Neue Teile, wird mit der Zeit schneller
+      var stufe = vergangen / DAUER;
+      if (jetzt >= naechstes) {
+        var schlecht = Math.random() < 0.22 + 0.1 * stufe;
+        var liste = schlecht ? SCHLECHT : GUT;
+        teile.push({ e: liste[Math.floor(Math.random() * liste.length)], gut: !schlecht, x: 25 + Math.random() * (W - 50), y: -20, v: 150 + 170 * stufe + Math.random() * 60 });
+        naechstes = jetzt + (720 - 380 * stufe) * (0.6 + Math.random() * 0.8);
+      }
+      teile.forEach(function (t) { t.y += t.v * dt; });
+      teile = teile.filter(function (t) {
+        if (t.y >= H - 62 && t.y <= H - 20 && Math.abs(t.x - x) <= SCHUESSEL / 2) {
+          if (t.gut) { punkte++; gefangen++; } else { punkte -= STRAFE; fehlgriffe++; }
+          effekte.push({ t: t.gut ? "+1" : "−" + STRAFE, gut: t.gut, x: x, y: H - 80, a: 1 });
+          info.textContent = punkte + " Punkte";
+          return false;
+        }
+        return t.y < H + 30;
+      });
+      effekte.forEach(function (f) { f.y -= 50 * dt; f.a -= 1.6 * dt; });
+      effekte = effekte.filter(function (f) { return f.a > 0; });
+      zeichne();
+      rahmen = requestAnimationFrame(schritt);
+    }
+    function schluss() {
+      aus = true; cancelAnimationFrame(rahmen); teile = []; zeichne();
+      loesen();
+      var ok = punkte >= NOETIG;
+      ergebnisZeigen(behaelter, ok, punkte + " Punkte",
+        (ok ? "🍪 Teig ist fertig! Die Plätzchen sind gerettet." : "🐟 Nötig waren " + NOETIG + ". Der Teig schmeckt leicht nach Barsch.") +
+        " (" + gefangen + " Zutaten, " + fehlgriffe + "× Unsinn gefangen)");
+      fertig((ok ? "geschafft" : "nicht geschafft") + " (" + punkte + " Punkte)");
+    }
+    function position(e) { var r = canvas.getBoundingClientRect(); ziel = (e.clientX - r.left) / r.width * W; }
+    function taste(e) {
+      var an = e.type === "keydown";
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { tasten.links = an; ziel = null; e.preventDefault(); }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { tasten.rechts = an; ziel = null; e.preventDefault(); }
+    }
+    function loesen() { document.removeEventListener("keydown", taste); document.removeEventListener("keyup", taste); }
+    canvas.addEventListener("pointermove", position);
+    canvas.addEventListener("pointerdown", function (e) { position(e); e.preventDefault(); });
+    zeichne();
+    startKnopf(behaelter, "🥣 Schüssel schnappen", function () {
+      behaelter.append(kopf, canvas);
+      document.addEventListener("keydown", taste);
+      document.addEventListener("keyup", taste);
+      start = letzte = naechstes = performance.now();
+      rahmen = requestAnimationFrame(schritt);
+    }, opt);
+    return { stopp: function () { aus = true; cancelAnimationFrame(rahmen); loesen(); } };
+  }
+
+  window.AdventSpiele = { tippen: tippen, giessen: giessen, kaffee: kaffee, pong: pong, fehler: fehler, schneeball: schneeball, memory: memory, zutaten: zutaten };
 })();

@@ -36,5 +36,16 @@ export const SAMMLUNG = {
       "Du hast 75 Sekunden. Bestanden hat, wer alle 8 Paare findet. In der Bestenliste zählt die Zeit.",
       "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
     ]
+  },
+  zutaten: {
+    titel: "Die Backstube",
+    typ: "spiel",
+    spiel: "zutaten",
+    text: [
+      "Für die Weihnachtsplätzchen von Raum 410 fehlen noch die Zutaten. Zum Glück regnet es gerade welche vom Himmel. Leider nicht nur.",
+      "So geht's: Unten steht eine Rührschüssel. Bewege sie mit der Maus oder dem Finger auf dem Spielfeld (oder mit den Pfeiltasten bzw. A und D) und fange die herabfallenden Zutaten auf: 🥚 🧈 🍫 🥜 🍯 🥛 🍋. Jede Zutat gibt einen Punkt.",
+      "Vorsicht: Es fallen auch Dinge herunter, die nicht in Plätzchen gehören: 🐟 Barsch, 🧦 Socke und 🌶️ Chili. Wer die auffängt, verliert 3 Punkte. Mit der Zeit fällt alles schneller.",
+      "Du hast 40 Sekunden. Bestanden hat, wer mindestens 25 Punkte sammelt. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
   }
 };

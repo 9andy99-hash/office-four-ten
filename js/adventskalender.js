@@ -107,7 +107,7 @@
   }
 
   // ---------- Bestenlisten der Mini Games ----------
-  var SYMBOL = { keks: "🍪", kopfrechnen: "🦌", puzzle: "🧩", tippen: "⌨️", giessen: "🪴", kaffee: "☕", pong: "🏓", fehler: "🔍", schneeball: "❄️", memory: "🃏" };
+  var SYMBOL = { keks: "🍪", kopfrechnen: "🦌", puzzle: "🧩", tippen: "⌨️", giessen: "🪴", kaffee: "☕", pong: "🏓", fehler: "🔍", schneeball: "❄️", memory: "🃏", zutaten: "🥣" };
   // Höher ist besser. Abgebrochen ganz unten.
   function wertung(typ, spiel, a) {
     var m;
@@ -119,6 +119,7 @@
     if (spiel === "giessen") return (m = /\((\d)\/\d\)/.exec(a)) ? +m[1] : -1;
     if (spiel === "fehler") return (m = /\((\d)\/\d\)/.exec(a)) ? +m[1] : -1;
     if (spiel === "schneeball") return (m = /\((\d+) Treffer\)/.exec(a)) ? +m[1] : -1;
+    if (spiel === "zutaten") return (m = /\((-?\d+) Punkte\)/.exec(a)) ? +m[1] : -1e5;
     if (spiel === "memory") return (m = /\((\d+),(\d) s/.exec(a)) ? 1000 - (+m[1] + m[2] / 10) : (m = /\((\d) von 8/.exec(a)) ? +m[1] - 1000 : -1;
     if (spiel === "kaffee") return (m = /(\d+) ms/.exec(a)) ? 1e5 - m[1] : -1;
     if (spiel === "pong") return (m = /\((\d+):(\d+)\)/.exec(a)) ? m[1] * 100 - m[2] : -1;
@@ -467,7 +468,7 @@
     });
   }
 
-  // Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong, fehler, schneeball, memory)
+  // Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong, fehler, schneeball, memory, zutaten)
   var probe = (location.search.match(/[?&]probe=(\w+)/) || [])[1];
   function spielProbe(art) {
     spielStopp();
