@@ -445,7 +445,7 @@
     { x: 350, y: 395, r: 44 }    // kleiner Tannenbaum im linken Fenster fehlt
   ];
   function fehler(behaelter, opt, fertig) {
-    var DAUER = 120, NOETIG = 6, STRAFE = 3;
+    var DAUER = 120, NOETIG = 4, STRAFE = 3;
     var timer = null, aus = false, ende = 0, gefunden = {};
     var kopf = neu("div", "as-kopf");
     var info = neu("span", "", "0 von " + FEHLER.length + " gefunden");

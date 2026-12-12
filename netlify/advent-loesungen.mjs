@@ -96,9 +96,9 @@ export const LOESUNGEN = {
       "Bestanden hat, wer bei mindestens 3 der 4 Gefäße mit einem einzigen Druck (samt Nachtropfen) im Zielbereich gelandet ist."
     ]
   },
-  fehlersuche: {
+  14: {
     antwort: "geschafft",
-    anzeige: "mindestens 6 von 8 Fehlern gefunden",
+    anzeige: "mindestens 4 von 8 Fehlern gefunden",
     erklaerung: [
       "Die 8 Fehler: Der Mond fehlt, die Mütze auf dem Monitor ist grün, das Geschenk auf dem Tisch ist grün, die Steckdose rechts an der Wand fehlt, die Computermaus ist weg, eine gelbe Lampe der Lichterkette ist rosa, der Gegenstand auf der Fensterbank ist weg und im linken Fenster fehlt ein kleiner Tannenbaum."
     ]

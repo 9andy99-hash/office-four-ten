@@ -4,17 +4,6 @@
 // Testen geht vorher schon über adventskalender.html?kalendertest
 
 export const SAMMLUNG = {
-  fehlersuche: {
-    titel: "Fälschung im Büro",
-    typ: "spiel",
-    spiel: "fehler",
-    text: [
-      "Skandal in Raum 410! Über Nacht ist eine Fälschung unseres Adventskalenderbilds aufgetaucht. Auf den ersten Blick sieht sie aus wie das Original, doch der Fälscher hat ganze Arbeit geleistet: Manche Änderungen fallen schnell auf, andere verstecken sich in ganz alltäglichen Dingen im Büro.",
-      "So geht's: Du siehst das Original und die Fälschung. Insgesamt sind 8 Stellen verändert. Tippe oder klicke auf eine veränderte Stelle, egal in welchem der beiden Bilder. Gefundene Fehler werden grün eingekreist.",
-      "Du hast 2 Minuten. Jeder Klick daneben kostet 3 Sekunden, also nicht wild herumklicken! Bestanden hat, wer mindestens 6 der 8 Fehler findet.",
-      "Nur ein Versuch, wer abbricht, hat ihn verbraucht. Am größeren Bildschirm geht's leichter."
-    ]
-  },
   schneeball: {
     titel: "Schneeballschlacht",
     typ: "spiel",
