@@ -96,4 +96,21 @@ export const LOESUNGEN = {
       "Bestanden hat, wer bei mindestens 3 der 4 Gefäße mit einem einzigen Druck (samt Nachtropfen) im Zielbereich gelandet ist."
     ]
   },
+  fehlersuche: {
+    antwort: "geschafft",
+    anzeige: "mindestens 6 von 8 Fehlern gefunden",
+    erklaerung: [
+      "Die 8 Fehler: Der Mond fehlt, der Mistelzweig ist weg, im linken Fenster steht ein Schneemann, der Weihnachtsmann hat eine rote Nase, die Mütze auf dem Monitor ist grün, das Geschenk auf dem Tisch ist grün, das grüne Geschenk ist orange und das gelbe Geschenk hat eine blaue Schleife."
+    ]
+  },
+  schneeball: {
+    antwort: "geschafft",
+    anzeige: "mindestens 15 Treffer in 30 Sekunden",
+    erklaerung: ["Bestanden hat, wer in 30 Sekunden mindestens 15 Figuren getroffen hat."]
+  },
+  memory: {
+    antwort: "geschafft",
+    anzeige: "alle 8 Paare in 75 Sekunden",
+    erklaerung: ["Bestanden hat, wer alle 8 Paare innerhalb von 75 Sekunden gefunden hat."]
+  },
 };

@@ -2,7 +2,7 @@
 // Jedes Spiel: AdventSpiele[name](behaelter, { probe }, fertig) -> { stopp }
 // fertig(wert) bekommt z. B. "geschafft (54 WPM)" oder "nicht geschafft (43 WPM)".
 // Lösung in ADVENT_LOESUNGEN ist dann einfach "geschafft".
-// Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong)
+// Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong, fehler, schneeball, memory)
 (function () {
   var ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -430,5 +430,238 @@
     } };
   }
 
-  window.AdventSpiele = { tippen: tippen, giessen: giessen, kaffee: kaffee, pong: pong };
+  // ============================================================
+  //  5) Fehlersuche: Bürobild links Original, rechts verändert. 8 Fehler, 90 s, mindestens 6
+  // ============================================================
+  // Fehler in Pixeln auf dem 1600 x 1200 Bild (img/fehlersuche.webp ist die veränderte Fassung)
+  var FEHLER = [
+    { x: 267, y: 132, r: 50 },   // Mond fehlt
+    { x: 740, y: 80, r: 50 },    // Mistelzweig fehlt
+    { x: 1112, y: 478, r: 60 },  // Mütze auf dem Monitor grün
+    { x: 670, y: 372, r: 42 },   // Nase des Weihnachtsmanns rot
+    { x: 423, y: 590, r: 55 },   // Geschenk auf dem Tisch grün
+    { x: 760, y: 1070, r: 75 },  // grünes Geschenk jetzt orange
+    { x: 1240, y: 1025, r: 65 }, // gelbes Geschenk: Schleife blau
+    { x: 300, y: 400, r: 60 }    // Schneemann im linken Fenster
+  ];
+  function fehler(behaelter, opt, fertig) {
+    var DAUER = 90, NOETIG = 6, STRAFE = 3;
+    var timer = null, aus = false, ende = 0, gefunden = {};
+    var kopf = neu("div", "as-kopf");
+    var info = neu("span", "", "0 von " + FEHLER.length + " gefunden");
+    var uhr = neu("span", "as-uhr", "1:30");
+    kopf.append(info, uhr);
+    var bilder = neu("div", "as-fehler");
+    var rahmen = [["img/adventskalender.webp", "Original"], ["img/fehlersuche.webp", "Fälschung"]].map(function (b) {
+      var r = neu("div", "as-fehler-bild");
+      var img = neu("img"); img.src = b[0]; img.alt = b[1]; img.draggable = false;
+      r.append(img, neu("span", "as-fehler-label", b[1]));
+      bilder.appendChild(r);
+      return r;
+    });
+    behaelter.appendChild(neu("p", "as-hinweis", "Tippe auf die Stellen, an denen sich die beiden Bilder unterscheiden. Falsche Klicks kosten " + STRAFE + " Sekunden."));
+    startKnopf(behaelter, "🔍 Lupe auspacken", function () {
+      behaelter.append(kopf, bilder);
+      ende = Date.now() + DAUER * 1000;
+      timer = setInterval(tick, 200);
+      rahmen.forEach(function (r) { r.addEventListener("pointerdown", klick); });
+    }, opt);
+    function tick() {
+      var rest = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+      uhr.textContent = Math.floor(rest / 60) + ":" + ("0" + (rest % 60)).slice(-2);
+      uhr.classList.toggle("knapp", rest <= 10);
+      if (rest <= 0) schluss();
+    }
+    function markieren(f, klasse) {
+      rahmen.forEach(function (r) {
+        var k = neu("span", "as-kringel " + klasse);
+        k.style.left = (f.x / 16) + "%"; k.style.top = (f.y / 12) + "%";
+        k.style.width = k.style.height = (f.r * 2 / 16) + "%";
+        r.appendChild(k);
+      });
+    }
+    function klick(e) {
+      if (aus) return;
+      e.preventDefault();
+      var b = e.currentTarget.getBoundingClientRect();
+      var x = (e.clientX - b.left) / b.width * 1600, y = (e.clientY - b.top) / b.height * 1200;
+      for (var i = 0; i < FEHLER.length; i++) {
+        var f = FEHLER[i];
+        if (!gefunden[i] && Math.hypot(x - f.x, y - f.y) <= f.r) {
+          gefunden[i] = true;
+          markieren(f, "ok");
+          var n = Object.keys(gefunden).length;
+          info.textContent = n + " von " + FEHLER.length + " gefunden";
+          if (n === FEHLER.length) schluss();
+          return;
+        }
+        if (gefunden[i] && Math.hypot(x - f.x, y - f.y) <= f.r) return; // schon gefunden, keine Strafe
+      }
+      ende -= STRAFE * 1000;
+      var m = neu("span", "as-daneben", "−" + STRAFE + " s");
+      m.style.left = (x / 16) + "%"; m.style.top = (y / 12) + "%";
+      e.currentTarget.appendChild(m);
+      setTimeout(function () { m.remove(); }, 900);
+      tick();
+    }
+    function schluss() {
+      if (aus) return;
+      aus = true; clearInterval(timer);
+      FEHLER.forEach(function (f, i) { if (!gefunden[i]) markieren(f, "fehlt"); });
+      var n = Object.keys(gefunden).length, ok = n >= NOETIG;
+      ergebnisZeigen(behaelter, ok, n + " von " + FEHLER.length,
+        (ok ? "🔍 Adlerauge! Dir entgeht in Raum 410 nichts." : "🙈 Nötig waren " + NOETIG + ". Die fehlenden Stellen sind jetzt rot markiert."));
+      fertig((ok ? "geschafft" : "nicht geschafft") + " (" + n + "/" + FEHLER.length + ")");
+    }
+    return { stopp: function () { aus = true; clearInterval(timer); } };
+  }
+
+  // ============================================================
+  //  6) Schneeballschlacht: 30 s, Figuren tauchen hinter Schreibtischen auf, mindestens 15 Treffer
+  // ============================================================
+  function schneeball(behaelter, opt, fertig) {
+    var DAUER = 30, NOETIG = 15, FIGUREN = ["🎅", "🦌", "⛄", "🧝", "🤶"];
+    var timer = null, spawn = null, aus = false, ende = 0, treffer = 0, wuerfe = 0;
+    var kopf = neu("div", "as-kopf");
+    var info = neu("span", "", "0 Treffer");
+    var uhr = neu("span", "as-uhr", "0:30");
+    kopf.append(info, uhr);
+    var feld = neu("div", "as-schnee");
+    var loecher = [];
+    for (var i = 0; i < 6; i++) {
+      var l = neu("div", "as-loch");
+      var fig = neu("button", "as-figur", ""); fig.type = "button"; fig.tabIndex = -1;
+      l.append(fig, neu("div", "as-tisch"));
+      feld.appendChild(l);
+      loecher.push({ el: l, fig: fig, oben: false, t: null });
+    }
+    behaelter.appendChild(neu("p", "as-hinweis", "Triff in " + DAUER + " Sekunden mindestens " + NOETIG + " Figuren, die hinter den Schreibtischen auftauchen."));
+    startKnopf(behaelter, "❄️ Schneebälle formen", function () {
+      behaelter.append(kopf, feld);
+      ende = Date.now() + DAUER * 1000;
+      timer = setInterval(tick, 200);
+      naechste();
+    }, opt);
+    feld.addEventListener("pointerdown", function (e) {
+      if (aus) return;
+      e.preventDefault();
+      wuerfe++;
+      var b = feld.getBoundingClientRect();
+      var platsch = neu("span", "as-platsch", "❄️");
+      platsch.style.left = (e.clientX - b.left) + "px"; platsch.style.top = (e.clientY - b.top) + "px";
+      feld.appendChild(platsch);
+      setTimeout(function () { platsch.remove(); }, 500);
+      var ziel = loecher.filter(function (h) { return h.oben && (h.fig === e.target || h.fig.contains(e.target)); })[0];
+      if (!ziel) return;
+      treffer++;
+      info.textContent = treffer + " Treffer";
+      ziel.fig.textContent = "💥";
+      runter(ziel, 250);
+    });
+    function runter(h, verz) {
+      clearTimeout(h.t);
+      h.oben = false;
+      h.t = setTimeout(function () { h.el.classList.remove("oben"); }, verz || 0);
+    }
+    function naechste() {
+      if (aus) return;
+      var frei = loecher.filter(function (h) { return !h.oben && !h.el.classList.contains("oben"); });
+      if (frei.length) {
+        var h = frei[Math.floor(Math.random() * frei.length)];
+        h.fig.textContent = FIGUREN[Math.floor(Math.random() * FIGUREN.length)];
+        h.oben = true; h.el.classList.add("oben");
+        h.t = setTimeout(function () { runter(h); }, 750 + Math.random() * 650);
+      }
+      spawn = setTimeout(naechste, 380 + Math.random() * 420);
+    }
+    function tick() {
+      var rest = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+      uhr.textContent = "0:" + ("0" + rest).slice(-2);
+      uhr.classList.toggle("knapp", rest <= 5);
+      if (rest <= 0) schluss();
+    }
+    function schluss() {
+      aus = true; clearInterval(timer); clearTimeout(spawn);
+      loecher.forEach(function (h) { runter(h); });
+      var ok = treffer >= NOETIG;
+      ergebnisZeigen(behaelter, ok, treffer + " Treffer",
+        (ok ? "☃️ Volltreffer! Der Nordpol kapituliert." : "🌨️ Nötig waren " + NOETIG + ". Der Weihnachtsmann lacht sich ins Fäustchen.") +
+        " (" + wuerfe + " Würfe)");
+      fertig((ok ? "geschafft" : "nicht geschafft") + " (" + treffer + " Treffer)");
+    }
+    return { stopp: function () { aus = true; clearInterval(timer); clearTimeout(spawn); loecher.forEach(function (h) { clearTimeout(h.t); }); } };
+  }
+
+  // ============================================================
+  //  7) Memory: 8 Paare in 75 s finden
+  // ============================================================
+  function memory(behaelter, opt, fertig) {
+    var DAUER = 75, MOTIVE = ["☕", "🪴", "🎅", "🎄", "🍪", "🎁", "⌨️", "🦌"];
+    var timer = null, aus = false, start = 0, ende = 0, offen = [], paare = 0, zuege = 0, sperre = false;
+    var kopf = neu("div", "as-kopf");
+    var info = neu("span", "", "0 von 8 Paaren · 0 Züge");
+    var uhr = neu("span", "as-uhr", "1:15");
+    kopf.append(info, uhr);
+    var feld = neu("div", "as-memory");
+    var karten = MOTIVE.concat(MOTIVE);
+    for (var i = karten.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = karten[i]; karten[i] = karten[j]; karten[j] = x; }
+    karten = karten.map(function (m) {
+      var k = neu("button", "as-karte"); k.type = "button";
+      k.appendChild(neu("span", "as-karte-vorne", m));
+      k.appendChild(neu("span", "as-karte-hinten", "410"));
+      k.disabled = true;
+      var o = { el: k, motiv: m, fertig: false };
+      k.addEventListener("click", function () { umdrehen(o); });
+      feld.appendChild(k);
+      return o;
+    });
+    behaelter.appendChild(neu("p", "as-hinweis", "Finde alle 8 Paare in " + DAUER + " Sekunden. Gewertet wird die Zeit."));
+    startKnopf(behaelter, "🃏 Karten mischen", function () {
+      behaelter.append(kopf, feld);
+      karten.forEach(function (k) { k.el.disabled = false; });
+      start = Date.now(); ende = start + DAUER * 1000;
+      timer = setInterval(tick, 200);
+    }, opt);
+    function umdrehen(k) {
+      if (aus || sperre || k.fertig || offen.indexOf(k) >= 0) return;
+      k.el.classList.add("offen");
+      offen.push(k);
+      if (offen.length < 2) return;
+      zuege++;
+      var a = offen[0], b = offen[1];
+      if (a.motiv === b.motiv) {
+        a.fertig = b.fertig = true;
+        a.el.classList.add("paar"); b.el.classList.add("paar");
+        offen = []; paare++;
+        if (paare === MOTIVE.length) return schluss(true);
+      } else {
+        sperre = true;
+        setTimeout(function () { a.el.classList.remove("offen"); b.el.classList.remove("offen"); offen = []; sperre = false; }, 700);
+      }
+      info.textContent = paare + " von 8 Paaren · " + zuege + (zuege === 1 ? " Zug" : " Züge");
+    }
+    function tick() {
+      var rest = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+      uhr.textContent = Math.floor(rest / 60) + ":" + ("0" + (rest % 60)).slice(-2);
+      uhr.classList.toggle("knapp", rest <= 10);
+      if (rest <= 0) schluss(false);
+    }
+    function schluss(ok) {
+      if (aus) return;
+      aus = true; clearInterval(timer);
+      karten.forEach(function (k) { k.el.disabled = true; });
+      var sek = ((Date.now() - start) / 1000).toFixed(1).replace(".", ",");
+      info.textContent = paare + " von 8 Paaren · " + zuege + (zuege === 1 ? " Zug" : " Züge");
+      if (ok) {
+        ergebnisZeigen(behaelter, true, sek + " s", "🧠 Alle Paare gefunden, in " + zuege + " Zügen. Gedächtnis wie ein Elefant (oder ein Rentier).");
+        fertig("geschafft (" + sek + " s, " + zuege + " Züge)");
+      } else {
+        ergebnisZeigen(behaelter, false, paare + " von 8", "⏰ Zeit abgelaufen. Vielleicht hilft mehr Kaffee.");
+        fertig("nicht geschafft (" + paare + " von 8 Paaren)");
+      }
+    }
+    return { stopp: function () { aus = true; clearInterval(timer); } };
+  }
+
+  window.AdventSpiele = { tippen: tippen, giessen: giessen, kaffee: kaffee, pong: pong, fehler: fehler, schneeball: schneeball, memory: memory };
 })();

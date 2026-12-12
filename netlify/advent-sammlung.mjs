@@ -4,4 +4,37 @@
 // Testen geht vorher schon über adventskalender.html?kalendertest
 
 export const SAMMLUNG = {
+  fehlersuche: {
+    titel: "Fälschung im Büro",
+    typ: "spiel",
+    spiel: "fehler",
+    text: [
+      "Skandal in Raum 410! Über Nacht ist eine Fälschung unseres Adventskalenderbilds aufgetaucht. Auf den ersten Blick sieht sie aus wie das Original, doch der Teufel steckt im Detail.",
+      "So geht's: Du siehst das Original und die Fälschung. Insgesamt sind 8 Stellen verändert. Tippe oder klicke auf eine veränderte Stelle, egal in welchem der beiden Bilder. Gefundene Fehler werden grün eingekreist.",
+      "Du hast 90 Sekunden. Jeder Klick daneben kostet 3 Sekunden, also nicht wild herumklicken! Bestanden hat, wer mindestens 6 der 8 Fehler findet.",
+      "Nur ein Versuch, wer abbricht, hat ihn verbraucht. Am größeren Bildschirm geht's leichter."
+    ]
+  },
+  schneeball: {
+    titel: "Schneeballschlacht",
+    typ: "spiel",
+    spiel: "schneeball",
+    text: [
+      "Die Belegschaft des Nordpols hat sich hinter den Schreibtischen von Raum 410 verschanzt. Zeit für eine Schneeballschlacht!",
+      "So geht's: Hinter sechs Schreibtischen tauchen nacheinander Weihnachtsmann, Rentiere, Schneemänner und Elfen auf und verschwinden schnell wieder. Tippe oder klicke sie an, solange sie zu sehen sind.",
+      "Du hast 30 Sekunden. Bestanden hat, wer mindestens 15 Treffer landet. Daneben werfen kostet nichts.",
+      "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
+  },
+  memory: {
+    titel: "Büro Memory",
+    typ: "spiel",
+    spiel: "memory",
+    text: [
+      "Wer im Büro den Überblick behält, findet auch die zweite Tasse Kaffee. Heute wird das Gedächtnis geprüft.",
+      "So geht's: 16 Karten liegen verdeckt, darauf 8 Paare (Kaffee, Pflanze, Weihnachtsmann, Tannenbaum, Plätzchen, Geschenk, Tastatur, Rentier). Decke immer zwei Karten auf. Passen sie zusammen, bleiben sie liegen, sonst werden sie wieder umgedreht.",
+      "Du hast 75 Sekunden. Bestanden hat, wer alle 8 Paare findet. In der Bestenliste zählt die Zeit.",
+      "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
+  }
 };
