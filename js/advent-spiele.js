@@ -435,21 +435,21 @@
   // ============================================================
   // Fehler in Pixeln auf dem 1600 x 1200 Bild (img/fehlersuche.webp ist die veränderte Fassung)
   var FEHLER = [
-    { x: 267, y: 132, r: 50 },   // Mond fehlt
-    { x: 740, y: 80, r: 50 },    // Mistelzweig fehlt
-    { x: 1112, y: 478, r: 60 },  // Mütze auf dem Monitor grün
-    { x: 670, y: 372, r: 42 },   // Nase des Weihnachtsmanns rot
-    { x: 423, y: 590, r: 55 },   // Geschenk auf dem Tisch grün
-    { x: 760, y: 1070, r: 75 },  // grünes Geschenk jetzt orange
-    { x: 1240, y: 1025, r: 65 }, // gelbes Geschenk: Schleife blau
-    { x: 300, y: 400, r: 60 }    // Schneemann im linken Fenster
+    { x: 1477, y: 503, r: 42 },  // Steckdose rechts an der Wand fehlt
+    { x: 1067, y: 636, r: 38 },  // Computermaus fehlt
+    { x: 1104, y: 792, r: 42 },  // Griff an der Schublade fehlt
+    { x: 456, y: 107, r: 30 },   // gelbe Lampe der Lichterkette ist rosa
+    { x: 379, y: 463, r: 32 },   // Fenstergriff fehlt
+    { x: 476, y: 498, r: 40 },   // Gegenstand auf der Fensterbank fehlt
+    { x: 350, y: 395, r: 42 },   // kleiner Tannenbaum im linken Fenster fehlt
+    { x: 412, y: 647, r: 48 }    // Gegenstand unter dem Geschenk auf dem Tisch fehlt
   ];
   function fehler(behaelter, opt, fertig) {
-    var DAUER = 90, NOETIG = 6, STRAFE = 3;
+    var DAUER = 120, NOETIG = 6, STRAFE = 3;
     var timer = null, aus = false, ende = 0, gefunden = {};
     var kopf = neu("div", "as-kopf");
     var info = neu("span", "", "0 von " + FEHLER.length + " gefunden");
-    var uhr = neu("span", "as-uhr", "1:30");
+    var uhr = neu("span", "as-uhr", "2:00");
     kopf.append(info, uhr);
     var bilder = neu("div", "as-fehler");
     var rahmen = [["img/adventskalender.webp", "Original"], ["img/fehlersuche.webp", "Fälschung"]].map(function (b) {
@@ -547,16 +547,29 @@
       e.preventDefault();
       wuerfe++;
       var b = feld.getBoundingClientRect();
-      var platsch = neu("span", "as-platsch", "❄️");
-      platsch.style.left = (e.clientX - b.left) + "px"; platsch.style.top = (e.clientY - b.top) + "px";
-      feld.appendChild(platsch);
-      setTimeout(function () { platsch.remove(); }, 500);
+      var zx = e.clientX - b.left, zy = e.clientY - b.top;
+      // Schneeball fliegt von unten in der Mitte zum Ziel und zerstäubt dort zu Flocken
+      var ball = neu("span", "as-ball");
+      ball.style.left = (b.width / 2) + "px"; ball.style.top = (b.height + 10) + "px";
+      feld.appendChild(ball);
+      requestAnimationFrame(function () { ball.style.left = zx + "px"; ball.style.top = zy + "px"; ball.classList.add("fliegt"); });
+      setTimeout(function () {
+        ball.remove();
+        var puff = neu("span", "as-puff");
+        puff.style.left = zx + "px"; puff.style.top = zy + "px";
+        for (var k = 0; k < 6; k++) { var f = neu("i", "", "❄"); f.style.setProperty("--w", (k * 60) + "deg"); puff.appendChild(f); }
+        feld.appendChild(puff);
+        setTimeout(function () { puff.remove(); }, 650);
+      }, ruhig ? 0 : 140);
       var ziel = loecher.filter(function (h) { return h.oben && (h.fig === e.target || h.fig.contains(e.target)); })[0];
       if (!ziel) return;
       treffer++;
       info.textContent = treffer + " Treffer";
-      ziel.fig.textContent = "💥";
-      runter(ziel, 250);
+      ziel.el.classList.add("verschneit");
+      var plus = neu("span", "as-plus", "+1");
+      ziel.el.appendChild(plus);
+      setTimeout(function () { plus.remove(); ziel.el.classList.remove("verschneit"); }, 700);
+      runter(ziel, 450);
     });
     function runter(h, verz) {
       clearTimeout(h.t);
@@ -668,7 +681,7 @@
   // ============================================================
   function zutaten(behaelter, opt, fertig) {
     var W = 600, H = 420, DAUER = 40, NOETIG = 25, STRAFE = 3, SCHUESSEL = 90;
-    var GUT = ["🥚", "🧈", "🍫", "🥜", "🍯", "🥛", "🍋"], SCHLECHT = ["🐟", "🧦", "🌶️"];
+    var GUT = ["🥚", "🧈", "🍫", "🥜", "🍯", "🥛", "🍋"], SCHLECHT = ["🐟", "🧦", "🪳"];
     var canvas = neu("canvas", "as-zutaten");
     canvas.width = W; canvas.height = H;
     canvas.style.touchAction = "none";
@@ -679,7 +692,7 @@
     var ctx = canvas.getContext("2d");
     var x = W / 2, ziel = null, tasten = {}, teile = [], effekte = [], punkte = 0, gefangen = 0, fehlgriffe = 0;
     var rahmen = 0, aus = false, start = 0, letzte = 0, naechstes = 0;
-    behaelter.appendChild(neu("p", "as-hinweis", "Fange in " + DAUER + " Sekunden Zutaten mit der Schüssel. Jede Zutat +1, Barsch, Socke und Chili −" + STRAFE + ". Bestanden ab " + NOETIG + " Punkten."));
+    behaelter.appendChild(neu("p", "as-hinweis", "Fange in " + DAUER + " Sekunden Zutaten mit der Schüssel. Jede Zutat +1, Barsch, Socke und Kakerlake −" + STRAFE + ". Bestanden ab " + NOETIG + " Punkten."));
     function zeichne() {
       ctx.fillStyle = "#3b2412"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "rgba(255,255,255,.06)";
@@ -710,7 +723,7 @@
       if (jetzt >= naechstes) {
         var schlecht = Math.random() < 0.22 + 0.1 * stufe;
         var liste = schlecht ? SCHLECHT : GUT;
-        teile.push({ e: liste[Math.floor(Math.random() * liste.length)], gut: !schlecht, x: 25 + Math.random() * (W - 50), y: -20, v: 150 + 170 * stufe + Math.random() * 60 });
+        teile.push({ e: liste[Math.floor(Math.random() * liste.length)], gut: !schlecht, x: 25 + Math.random() * (W - 50), y: -20, v: 135 + 150 * stufe + Math.random() * 55 });
         naechstes = jetzt + (720 - 380 * stufe) * (0.6 + Math.random() * 0.8);
       }
       teile.forEach(function (t) { t.y += t.v * dt; });
