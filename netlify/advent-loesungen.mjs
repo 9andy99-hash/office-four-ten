@@ -79,8 +79,11 @@ export const LOESUNGEN = {
     ]
   },
   11: {
-    antwort: "1",
-    erklaerung: ["Das IBT hat die Hausnummer 1. Einfacher kann man es sich eigentlich nicht merken."]
+    antwort: ["1", "12"],
+    anzeige: "1 oder 12",
+    erklaerung: [
+      "Die offizielle Postanschrift des IBT lautet Kaiserstraße 12, 76131 Karlsruhe. Ursprünglich war hier die 1 als Lösung hinterlegt. Damit niemand einen Punkt verliert, zählen beide Antworten als richtig."
+    ]
   },
   12: {
     antwort: "geschafft",
