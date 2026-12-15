@@ -170,8 +170,8 @@ export const RAETSEL = {
     typ: "spiel",
     spiel: "schneeball",
     text: [
-      "Die Belegschaft des Nordpols hat sich hinter den Schreibtischen von Raum 410 verschanzt. Zeit für eine Schneeballschlacht!",
-      "So geht's: Hinter sechs Schreibtischen tauchen nacheinander Weihnachtsmann, Rentiere, Schneemänner und Elfen auf und verschwinden schnell wieder. Tippe oder klicke sie an, solange sie zu sehen sind.",
+      "Die beiden Erfinder dieses Adventskalenders haben sich hinter den Schreibtischen von Raum 410 verschanzt. Zeit für die Rache: Schneeballschlacht!",
+      "So geht's: Hinter sechs Schreibtischen tauchen abwechselnd JJ und Andy auf und verstecken sich schnell wieder. Tippe oder klicke sie an, solange sie zu sehen sind.",
       "Du hast 30 Sekunden. Bestanden hat, wer mindestens 10 Treffer landet. Daneben werfen kostet nichts.",
       "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
     ]

@@ -109,7 +109,7 @@ export const LOESUNGEN = {
   15: {
     antwort: "geschafft",
     anzeige: "mindestens 10 Treffer in 30 Sekunden",
-    erklaerung: ["Bestanden hat, wer in 30 Sekunden mindestens 10 Figuren getroffen hat."]
+    erklaerung: ["Bestanden hat, wer in 30 Sekunden JJ oder Andy mindestens 10-mal getroffen hat."]
   },
   16: {
     antwort: "geschafft",

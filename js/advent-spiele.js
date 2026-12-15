@@ -520,7 +520,7 @@
   //  6) Schneeballschlacht: 30 s, Figuren tauchen hinter Schreibtischen auf, mindestens 15 Treffer
   // ============================================================
   function schneeball(behaelter, opt, fertig) {
-    var DAUER = 30, NOETIG = 10, FIGUREN = ["🎅", "🦌", "⛄", "🧝", "🤶"];
+    var DAUER = 30, NOETIG = 10, FIGUREN = [["img/kopf-jj.webp", "JJ"], ["img/kopf-andy.webp", "Andy"]];
     var timer = null, spawn = null, aus = false, ende = 0, treffer = 0, wuerfe = 0;
     var kopf = neu("div", "as-kopf");
     var info = neu("span", "", "0 Treffer");
@@ -535,7 +535,8 @@
       feld.appendChild(l);
       loecher.push({ el: l, fig: fig, oben: false, t: null });
     }
-    behaelter.appendChild(neu("p", "as-hinweis", "Triff in " + DAUER + " Sekunden mindestens " + NOETIG + " Figuren, die hinter den Schreibtischen auftauchen."));
+    FIGUREN.forEach(function (f) { var v = new Image(); v.src = f[0]; });  // vorladen
+    behaelter.appendChild(neu("p", "as-hinweis", "Triff in " + DAUER + " Sekunden mindestens " + NOETIG + "-mal JJ oder Andy, wenn sie hinter den Schreibtischen auftauchen."));
     startKnopf(behaelter, "❄️ Schneebälle formen", function () {
       behaelter.append(kopf, feld);
       ende = Date.now() + DAUER * 1000;
@@ -581,7 +582,10 @@
       var frei = loecher.filter(function (h) { return !h.oben && !h.el.classList.contains("oben"); });
       if (frei.length) {
         var h = frei[Math.floor(Math.random() * frei.length)];
-        h.fig.textContent = FIGUREN[Math.floor(Math.random() * FIGUREN.length)];
+        var f = FIGUREN[Math.floor(Math.random() * FIGUREN.length)];
+        h.fig.innerHTML = "";
+        var bild = neu("img"); bild.src = f[0]; bild.alt = f[1]; bild.draggable = false;
+        h.fig.appendChild(bild);
         h.oben = true; h.el.classList.add("oben");
         h.t = setTimeout(function () { runter(h); }, 750 + Math.random() * 650);
       }
@@ -598,7 +602,7 @@
       loecher.forEach(function (h) { runter(h); });
       var ok = treffer >= NOETIG;
       ergebnisZeigen(behaelter, ok, treffer + " Treffer",
-        (ok ? "☃️ Volltreffer! Der Nordpol kapituliert." : "🌨️ Nötig waren " + NOETIG + ". Der Weihnachtsmann lacht sich ins Fäustchen.") +
+        (ok ? "☃️ Volltreffer! JJ und Andy ergeben sich und kündigen eine Revanche an." : "🌨️ Nötig waren " + NOETIG + ". JJ und Andy lachen sich ins Fäustchen.") +
         " (" + wuerfe + " Würfe)");
       fertig((ok ? "geschafft" : "nicht geschafft") + " (" + treffer + " Treffer)");
     }

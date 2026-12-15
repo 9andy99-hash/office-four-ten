@@ -672,6 +672,8 @@ body.advent .rangliste td:last-child { text-align: right; }
 .as-loch { position: relative; height: 110px; overflow: hidden; }
 .as-figur { position: absolute; left: 50%; bottom: 20px; transform: translate(-50%, 100%); font-size: 54px; line-height: 1; background: none; border: 0; padding: 0; cursor: crosshair; transition: transform .12s ease-out; }
 .as-loch.oben .as-figur { transform: translate(-50%, 0); }
+.as-figur img { display: block; width: 74px; height: 74px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.as-loch { height: 120px; }
 .as-tisch { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #c8b89a; border-top: 6px solid #8b7355; }
 .as-ball { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 45%, #dbe9ff 70%, #b8cfee 100%); box-shadow: 0 2px 4px rgba(0, 0, 0, .3); pointer-events: none; z-index: 3; }
 .as-ball.fliegt { transition: left .14s linear, top .14s ease-out, transform .14s linear; transform: scale(.75); }
