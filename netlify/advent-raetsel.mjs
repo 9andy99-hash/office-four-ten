@@ -163,5 +163,41 @@ export const RAETSEL = {
       "Du hast 2 Minuten. Jeder Klick daneben kostet 3 Sekunden, also nicht wild herumklicken! Bestanden hat, wer mindestens 4 der 8 Fehler findet.",
       "Nur ein Versuch, wer abbricht, hat ihn verbraucht. Am größeren Bildschirm geht's leichter."
     ]
+  },
+  // Di 15.12.
+  15: {
+    titel: "Schneeballschlacht",
+    typ: "spiel",
+    spiel: "schneeball",
+    text: [
+      "Die Belegschaft des Nordpols hat sich hinter den Schreibtischen von Raum 410 verschanzt. Zeit für eine Schneeballschlacht!",
+      "So geht's: Hinter sechs Schreibtischen tauchen nacheinander Weihnachtsmann, Rentiere, Schneemänner und Elfen auf und verschwinden schnell wieder. Tippe oder klicke sie an, solange sie zu sehen sind.",
+      "Du hast 30 Sekunden. Bestanden hat, wer mindestens 10 Treffer landet. Daneben werfen kostet nichts.",
+      "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
+  },
+  // Mi 16.12.
+  16: {
+    titel: "Büro Memory",
+    typ: "spiel",
+    spiel: "memory",
+    text: [
+      "Wer im Büro den Überblick behält, findet auch die zweite Tasse Kaffee. Heute wird das Gedächtnis geprüft.",
+      "So geht's: 16 Karten liegen verdeckt, darauf 8 Paare (Kaffee, Pflanze, Weihnachtsmann, Tannenbaum, Plätzchen, Geschenk, Tastatur, Rentier). Decke immer zwei Karten auf. Passen sie zusammen, bleiben sie liegen, sonst werden sie wieder umgedreht.",
+      "Du hast 75 Sekunden. Bestanden hat, wer alle 8 Paare findet. In der Bestenliste zählt die Zeit.",
+      "Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
+  },
+  // Do 17.12.
+  17: {
+    titel: "Die Backstube",
+    typ: "spiel",
+    spiel: "zutaten",
+    text: [
+      "Für die Weihnachtsplätzchen von Raum 410 fehlen noch die Zutaten. Zum Glück regnet es gerade welche vom Himmel. Leider nicht nur.",
+      "So geht's: Unten steht eine Rührschüssel. Bewege sie mit der Maus oder dem Finger auf dem Spielfeld (oder mit den Pfeiltasten bzw. A und D) und fange die herabfallenden Zutaten auf: 🥚 🧈 🍫 🥜 🍯 🥛 🍋. Jede Zutat gibt einen Punkt.",
+      "Vorsicht: Es fallen auch Dinge herunter, die nicht in Plätzchen gehören: 🐟 Barsch, 🧦 Socke und 🪳 Kakerlake. Wer die auffängt, verliert 3 Punkte. Mit der Zeit fällt alles schneller.",
+      "Du hast 40 Sekunden. Bestanden hat, wer mindestens 25 Punkte sammelt. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
   }
 };

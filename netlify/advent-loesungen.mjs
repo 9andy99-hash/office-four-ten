@@ -106,17 +106,17 @@ export const LOESUNGEN = {
       "Die 8 Fehler: Der Mond fehlt, die Mütze auf dem Monitor ist grün, das Geschenk auf dem Tisch ist grün, die Steckdose rechts an der Wand fehlt, die Computermaus ist weg, eine gelbe Lampe der Lichterkette ist rosa, der Gegenstand auf der Fensterbank ist weg und im linken Fenster fehlt ein kleiner Tannenbaum."
     ]
   },
-  schneeball: {
+  15: {
     antwort: "geschafft",
     anzeige: "mindestens 10 Treffer in 30 Sekunden",
     erklaerung: ["Bestanden hat, wer in 30 Sekunden mindestens 10 Figuren getroffen hat."]
   },
-  memory: {
+  16: {
     antwort: "geschafft",
     anzeige: "alle 8 Paare in 75 Sekunden",
     erklaerung: ["Bestanden hat, wer alle 8 Paare innerhalb von 75 Sekunden gefunden hat."]
   },
-  zutaten: {
+  17: {
     antwort: "geschafft",
     anzeige: "mindestens 25 Punkte in 40 Sekunden",
     erklaerung: ["Bestanden hat, wer in 40 Sekunden mindestens 25 Punkte gesammelt hat (Zutat +1, Barsch, Socke oder Kakerlake −3)."]
