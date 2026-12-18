@@ -147,4 +147,21 @@ export const LOESUNGEN = {
     anzeige: "Der Grinch",
     erklaerung: ["Grün und schlecht gelaunt, lebt mit seinem Hund auf dem Berg, klaut die Geschenke und die Weihnachtsdeko aus dem Dorf, und am Ende wächst sein Herz: Der Grinch."]
   },
+  23: {
+    antwort: "JED",
+    erklaerung: [
+      "Weil niemand den eigenen Wichtel zurückbeschenkt, laufen die Geschenke in einem großen Kreis durch alle vier. Andy schenkt an Joni. JJ kann nicht an Andy schenken und nicht an Joni (die bekommt schon von Andy), also schenkt JJ an JED.",
+      "Der ganze Kreis: JJ → JED → Andy → Joni → JJ. 🎁"
+    ]
+  },
+  24: {
+    antwort: "042",
+    anzeige: "0 4 2",
+    erklaerung: [
+      "7 3 8: Keine Ziffer ist richtig, also fallen 7, 3 und 8 weg. Bei 7 8 0 bleibt dann nur die 0, und die steht nicht hinten.",
+      "6 8 2: Eine Ziffer richtig und richtig platziert. Die 8 ist raus. Stünde die 6 vorne, wäre sie auch bei 6 1 4 an der richtigen Stelle, dort steht aber keine Ziffer richtig. Also ist es die 2, und sie steht hinten.",
+      "2 0 6: Zwei Ziffern richtig, beide falsch platziert. Das sind die 2 (gehört nach hinten) und die 0 (nicht in die Mitte, nicht nach hinten, also nach vorne). Die 6 ist damit raus.",
+      "6 1 4: Eine Ziffer richtig an falscher Stelle. Die 1 könnte nur in die Mitte, dort stünde sie aber richtig. Also ist es die 4, und sie gehört in die Mitte. Der Code lautet 0 4 2. 🔓"
+    ]
+  },
 };

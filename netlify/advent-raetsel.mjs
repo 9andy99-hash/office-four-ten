@@ -252,5 +252,31 @@ export const RAETSEL = {
       "Ein Wort genügt."
     ],
     frage: "Welcher Film ist gesucht?"
+  },
+  23: {
+    titel: "Das große Wichteln",
+    typ: "text",
+    text: [
+      "JJ, Andy, Joni und JED haben gewichtelt. Jeder hat genau einem anderen ein Geschenk gemacht, und jeder hat genau eins bekommen. Niemand hat sich selbst beschenkt.",
+      "Außerdem weiß die Redaktion:",
+      "1. Niemand hat genau die Person beschenkt, von der er selbst beschenkt wurde.",
+      "2. Andy hat Joni beschenkt.",
+      "3. JJ hat Andy nicht beschenkt."
+    ],
+    frage: "Wen hat JJ beschenkt?"
+  },
+  24: {
+    titel: "Der Tresor der Geschäftsleitung",
+    typ: "zahl",
+    text: [
+      "Im Büro der Geschäftsleitung steht ein Tresor mit dem großen Preis. Er hat ein dreistelliges Zahlenschloss. Die Geschäftsleitung hat ein paar Hinweise hinterlassen (Ziffern dürfen sich wiederholen):",
+      "6 8 2: Eine Ziffer ist richtig und steht an der richtigen Stelle.",
+      "6 1 4: Eine Ziffer ist richtig, steht aber an der falschen Stelle.",
+      "2 0 6: Zwei Ziffern sind richtig, stehen aber beide an der falschen Stelle.",
+      "7 3 8: Keine Ziffer ist richtig.",
+      "7 8 0: Eine Ziffer ist richtig, steht aber an der falschen Stelle.",
+      "Frohe Weihnachten von Raum 410! 🎄"
+    ],
+    frage: "Wie lautet der Code? (alle drei Ziffern, auch eine führende Null)"
   }
 };
