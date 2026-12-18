@@ -127,41 +127,42 @@ export const LOESUNGEN = {
     erklaerung: ["Wer JJ einen Punsch oder Glühwein gebracht hat, bekam das Codewort „Zimtstern“, bei Andy war es „Barsch“. Beide zählen, aber pro Person gibt es nur einen Punkt."]
   },
   19: {
-    antwort: "Andy",
-    erklaerung: [
-      "JJ und Andy widersprechen sich, also lügt einer von beiden. Joni und JED sagen damit sicher die Wahrheit: Joni, JJ und JED waren es nicht.",
-      "Würde JJ lügen, hätte Andy die Wahrheit gesagt, und dann wäre es auch Andy nicht gewesen. Dann bliebe niemand übrig. Also lügt Andy, und JJ hat recht: Andy war's. ☕"
-    ]
+    antwort: "geschafft",
+    anzeige: "Kater zufrieden eingeschlafen",
+    erklaerung: ["Bestanden hat, wer dem Kater in 30 Sekunden 5 Wünsche erfüllt hat, bevor ihm der Kragen geplatzt ist. In der Bestenliste zählt die Zeit bis zum Einschlafen."]
   },
   20: {
-    antwort: ["Kevin allein zu Haus", "Kevin allein zu Hause", "Kevin – Allein zu Haus", "Kevin - Allein zu Haus", "Home Alone", "Kevin"],
-    anzeige: "Kevin – Allein zu Haus (Home Alone)",
-    erklaerung: ["Haus mit Weihnachtsbaum, ein erschrockener Junge, die Familie im Flugzeug, zwei Einbrecher und jede Menge Fallen: Kevin – Allein zu Haus."]
+    antwort: "geschafft",
+    anzeige: "OPTIK (bzw. OPTIC auf Englisch)",
+    erklaerung: ["Das gesuchte Wort war OPTIK, auf Englisch OPTIC. Passend für ein Büro voller Mikroskop Fans. Bestanden hat, wer es in höchstens 6 Versuchen gefunden hat."]
   },
   21: {
-    antwort: "410",
-    erklaerung: ["4 + 1 + 0 = 5, die 4 ist viermal so groß wie die 1, und die 0 am Ende macht die Zahl durch 10 teilbar. Es ist natürlich unsere Raumnummer: 410."]
+    antwort: "9",
+    anzeige: "Gleis 9 (RE 73)",
+    erklaerung: [
+      "Laut Tafel wäre der ICE 692 um 08:35 in Heidelberg, aber er hat 40 Minuten Verspätung und kommt erst gegen 09:15 an. Die S 3 ist erst um 09:10 da.",
+      "Schneller ist also der RE 73 mit Ankunft 08:52. Der fährt heute aber nicht von Gleis 7, weil dort der verspätete IC aus Basel einfährt, sondern von Gleis 9. Andy also schnell zu Gleis 9, die Zellen warten! 🍪"
+    ]
   },
   22: {
-    antwort: ["Der Grinch", "Grinch", "Der Grinch (2018)", "The Grinch", "Wie der Grinch Weihnachten gestohlen hat"],
-    anzeige: "Der Grinch",
-    erklaerung: ["Grün und schlecht gelaunt, lebt mit seinem Hund auf dem Berg, klaut die Geschenke und die Weihnachtsdeko aus dem Dorf, und am Ende wächst sein Herz: Der Grinch."]
+    antwort: ["Otter"],
+    anzeige: "Otter 🦦",
+    erklaerung: ["Wer zwischen 13:15 und 15:13 Uhr in Raum 410 angerufen hat, bekam das Codewort „Otter“ zu hören. Danke für die netten Anrufe!"]
   },
   23: {
-    antwort: "JED",
+    teile: [{ antwort: "Andy" }, { antwort: "410" }],
+    punkteProTeil: 1,
+    tippAbzug: 0.5,
+    anzeige: "Andy und 410",
     erklaerung: [
-      "Weil niemand den eigenen Wichtel zurückbeschenkt, laufen die Geschenke in einem großen Kreis durch alle vier. Andy schenkt an Joni. JJ kann nicht an Andy schenken und nicht an Joni (die bekommt schon von Andy), also schenkt JJ an JED.",
-      "Der ganze Kreis: JJ → JED → Andy → Joni → JJ. 🎁"
+      "Kaffeedieb: JJ und Andy widersprechen sich, also lügt genau einer der beiden. Damit sagen Joni und JED die Wahrheit, und weder Joni noch JED noch JJ war es. Übrig bleibt Andy. Passt auch: JJ sagt die Wahrheit, Andy ist der Lügner. ☕",
+      "Geheime Zahl: Durch 10 teilbar heißt, die letzte Ziffer ist 0. Die ersten beiden ergeben zusammen 5, und die erste ist viermal so groß wie die zweite, also 4 und 1. Ergibt 410, die Nummer an unserer Bürotür.",
+      "Pro richtigem Teil gab es einen Punkt. Wer den Tipp aufgedeckt hat, bekam einen halben Punkt abgezogen."
     ]
   },
   24: {
-    antwort: "042",
-    anzeige: "0 4 2",
-    erklaerung: [
-      "7 3 8: Keine Ziffer ist richtig, also fallen 7, 3 und 8 weg. Bei 7 8 0 bleibt dann nur die 0, und die steht nicht hinten.",
-      "6 8 2: Eine Ziffer richtig und richtig platziert. Die 8 ist raus. Stünde die 6 vorne, wäre sie auch bei 6 1 4 an der richtigen Stelle, dort steht aber keine Ziffer richtig. Also ist es die 2, und sie steht hinten.",
-      "2 0 6: Zwei Ziffern richtig, beide falsch platziert. Das sind die 2 (gehört nach hinten) und die 0 (nicht in die Mitte, nicht nach hinten, also nach vorne). Die 6 ist damit raus.",
-      "6 1 4: Eine Ziffer richtig an falscher Stelle. Die 1 könnte nur in die Mitte, dort stünde sie aber richtig. Also ist es die 4, und sie gehört in die Mitte. Der Code lautet 0 4 2. 🔓"
-    ]
+    antwort: "geschafft",
+    anzeige: "mindestens 8 Geschenke in einem Flug",
+    erklaerung: ["Bestanden hat, wer mit einem der 3 Schlitten mindestens 8 Schornsteine geschafft hat. Frohe Weihnachten! 🎅"]
   },
 };

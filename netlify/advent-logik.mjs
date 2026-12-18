@@ -62,8 +62,10 @@ export function neueAntwort(body, raetsel, person, jetzt) {
   const antwort = normAntwort(body.antwort, r.typ);
   if (!antwort) return { status: 400, fehler: "Bitte eine Antwort eingeben." };
   if (r.typ === "zahl" && !/^-?\d+([.,]\d+)?$/.test(antwort)) return { status: 400, fehler: "Bitte nur eine Zahl eingeben." };
+  if (r.typ === "doppel" && antwort.split("|").length !== (r.teile || []).length) return { status: 400, fehler: "Bitte alle Teile beantworten." };
   if (SPIEL_ANTWORT[r.typ] && !SPIEL_ANTWORT[r.typ].test(antwort)) return { status: 400, fehler: "Ungültiges Ergebnis." };
   const neu = {
+    ...(person || {}),
     name: person ? person.name : name,
     antworten: { ...((person && person.antworten) || {}), [tuer]: { antwort, zeit: jetzt } }
   };
@@ -89,9 +91,16 @@ export function leseLoesungen(text) {
 
 const norm = (x) => String(x).toLocaleLowerCase("de").replace(/\s+/g, " ").trim().replace(",", ".");
 
+// Doppelrätsel: Antwort "Andy | 410", Lösung { teile: [{ antwort }, { antwort }] }
+export function teileRichtig(antwort, l) {
+  const teile = String(antwort).split("|");
+  return l.teile.map((t, i) => teile[i] !== undefined && richtig(teile[i], t));
+}
+
 export function richtig(antwort, loesung) {
   if (loesung === undefined || loesung === null || antwort === undefined || antwort === null) return false;
   const l = typeof loesung === "object" && !Array.isArray(loesung) ? loesung : { antwort: loesung };
+  if (l.teile) return teileRichtig(antwort, l).every(Boolean);
   if (l.mindestens !== undefined) {
     const m = String(antwort).match(/^(\d+)/);
     return !!m && Number(m[1]) >= l.mindestens;
@@ -103,6 +112,19 @@ export function richtig(antwort, loesung) {
     if (n === a || a.startsWith(n + " (")) return true;
     return /^-?[\d.]+$/.test(n) && /^-?[\d.]+$/.test(a) && parseFloat(n) === parseFloat(a);
   });
+}
+
+// Punkte für eine Antwort: normal 1 oder 0. Doppelrätsel: punkteProTeil je richtigem Teil,
+// minus tippAbzug, wenn der Tipp aufgedeckt wurde (nie unter 0).
+export function punkteFuer(antwort, loesung, tippGenutzt) {
+  if (loesung === undefined || loesung === null || antwort === undefined || antwort === null) return 0;
+  const l = typeof loesung === "object" && !Array.isArray(loesung) ? loesung : { antwort: loesung };
+  if (!l.teile) return richtig(antwort, l) ? 1 : 0;
+  const roh = teileRichtig(antwort, l).filter(Boolean).length * (l.punkteProTeil || 1);
+  return Math.max(0, roh - (tippGenutzt ? l.tippAbzug || 0 : 0));
+}
+export function maxPunkte(loesung) {
+  return loesung && loesung.teile ? loesung.teile.length * (loesung.punkteProTeil || 1) : 1;
 }
 
 // Was der Spieler nach dem Aufdecken zu sehen bekommt
@@ -123,12 +145,14 @@ export function uebersicht(personen, jetzt, loesungen) {
     .filter((p) => !AUSSER_KONKURRENZ.includes(nameKey(normName(p.name))))
     .map((p) => {
       const eintraege = Object.entries(p.antworten || {});
-      const punkte = eintraege.filter(([t, a]) => aufgedeckt(t, jetzt) && richtig(a.antwort, loesungen[t])).length;
+      const tipps = p.tipps || {};
+      const punkte = eintraege.reduce((s, [t, a]) => s + (aufgedeckt(t, jetzt) ? punkteFuer(a.antwort, loesungen[t], tipps[t]) : 0), 0);
       return { name: p.name, tuerchen: eintraege.length, punkte };
     })
     .sort((a, b) => b.punkte - a.punkte || b.tuerchen - a.tuerchen || a.name.localeCompare(b.name, "de"));
 }
 
 export function punkte(person, loesungen) {
-  return Object.entries(person.antworten || {}).filter(([t, a]) => richtig(a.antwort, loesungen[t])).length;
+  const tipps = person.tipps || {};
+  return Object.entries(person.antworten || {}).reduce((s, [t, a]) => s + punkteFuer(a.antwort, loesungen[t], tipps[t]), 0);
 }

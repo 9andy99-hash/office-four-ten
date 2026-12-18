@@ -2,7 +2,7 @@
 // Jedes Spiel: AdventSpiele[name](behaelter, { probe }, fertig) -> { stopp }
 // fertig(wert) bekommt z. B. "geschafft (54 WPM)" oder "nicht geschafft (43 WPM)".
 // Lösung in ADVENT_LOESUNGEN ist dann einfach "geschafft".
-// Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong, fehler, schneeball, memory, zutaten)
+// Probelauf ohne Speichern: adventskalender.html?probe=tippen (giessen, kaffee, pong, fehler, schneeball, memory, zutaten, kater, wordle, flappy)
 (function () {
   var ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -785,5 +785,503 @@
     return { stopp: function () { aus = true; cancelAnimationFrame(rahmen); loesen(); } };
   }
 
-  window.AdventSpiele = { tippen: tippen, giessen: giessen, kaffee: kaffee, pong: pong, fehler: fehler, schneeball: schneeball, memory: memory, zutaten: zutaten };
+
+  // ============================================================
+  //  Kater beruhigen (Türchen 19): 30 s, 5 Wünsche erfüllen, bevor die Wut 100 erreicht
+  //  Wünsche: Milch (Regal), Fisch (Schrank), Streicheln (gedrückt halten, nicht zu lange)
+  // ============================================================
+  function kater(behaelter, opt, fertig) {
+    var DAUER = 30, ZIEL = 5, START_WUT = 50;
+    var STREICHEL_MIN = 1.0, STREICHEL_MAX = 2.6;   // Sekunden: ab wann es reicht, ab wann er kratzt
+    var REGAL = [["☕", "Kaffee"], ["🍷", "Glühwein"], ["🥛", "Milch"], ["🧃", "Saft"], ["🧉", "Mate"], ["🍺", "Bier"]];
+    var SCHRANK = [["🥦", "Brokkoli"], ["🐟", "Fisch"], ["🧦", "Socke"], ["🍪", "Plätzchen"]];
+    var WUNSCH = { milch: "🥛", fisch: "🐟", streicheln: "✋" };
+    var wuensche = ["milch", "fisch", "streicheln"];
+    var extra = ["milch", "fisch", "streicheln"];
+    wuensche.push(extra[Math.floor(Math.random() * 3)], extra[Math.floor(Math.random() * 3)]);
+    for (var i = wuensche.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = wuensche[i]; wuensche[i] = wuensche[j]; wuensche[j] = t; }
+
+    var wut = START_WUT, erfuellt = 0, wunsch = null, wunschSeit = 0, aus = false, start = 0, letzte = 0, rahmen = 0, pause = 0;
+    var streichelStart = 0, gekratzt = false, gesichtBis = 0;
+
+    behaelter.appendChild(neu("p", "as-hinweis", "Gib ihm, was in der Sprechblase steht. Falsches Zeug macht ihn wütender."));
+
+    var buehne = neu("div", "as-kater");
+    var kopf = neu("div", "as-kopf");
+    var info = neu("span", "", "😴 0 / " + ZIEL);
+    var uhr = neu("span", "as-uhr", "0:" + DAUER);
+    kopf.append(info, uhr);
+
+    function moebel(titel, liste, klasse) {
+      var box = neu("div", "as-kater-moebel " + klasse);
+      box.appendChild(neu("div", "as-kater-schild", titel));
+      var reihe = neu("div", "as-kater-reihe");
+      liste.forEach(function (x) {
+        var b = neu("button", "as-kater-ding", x[0]); b.type = "button";
+        b.title = x[1]; b.setAttribute("aria-label", x[1]);
+        b.addEventListener("click", function () { geben(x[0], b); });
+        reihe.appendChild(b);
+      });
+      box.appendChild(reihe);
+      return box;
+    }
+    var oben = neu("div", "as-kater-wand");
+    oben.append(moebel("🍹 Getränke", REGAL, "regal"), moebel("🗄️ Schrank", SCHRANK, "schrank"));
+
+    var mitte = neu("div", "as-kater-mitte");
+    var blase = neu("div", "as-kater-blase", "…");
+    var tier = neu("button", "as-kater-tier", "😾"); tier.type = "button";
+    tier.setAttribute("aria-label", "Kater (zum Streicheln gedrückt halten)");
+    var schuessel = neu("div", "as-kater-schuessel");
+    var napf = neu("span", "as-kater-napf", "");
+    schuessel.append(napf, neu("span", "", "🥣"));
+    var streichel = neu("div", "as-kater-streichel");
+    var sZiel = neu("div", "as-kater-streichel-ziel");
+    sZiel.style.left = (STREICHEL_MIN / (STREICHEL_MAX + 0.4) * 100) + "%";
+    sZiel.style.width = ((STREICHEL_MAX - STREICHEL_MIN) / (STREICHEL_MAX + 0.4) * 100) + "%";
+    var sBalken = neu("div", "as-kater-streichel-balken");
+    streichel.append(sZiel, sBalken);
+    var spruch = neu("div", "as-kater-spruch", "");
+    mitte.append(blase, tier, streichel, schuessel, spruch);
+
+    var wutBox = neu("div", "as-kater-wut");
+    var wutLeiste = neu("div", "as-kater-wut-leiste");
+    var wutBalken = neu("div", "as-kater-wut-balken");
+    wutLeiste.appendChild(wutBalken);
+    wutBox.append(neu("span", "as-kater-wut-text", "😡 Wut"), wutLeiste);
+
+    buehne.append(oben, mitte, wutBox);
+
+    function sag(text, gut) {
+      spruch.textContent = text;
+      spruch.className = "as-kater-spruch " + (gut ? "gut" : "schlecht");
+      clearTimeout(sag.t);
+      sag.t = setTimeout(function () { spruch.textContent = ""; }, 1100);
+    }
+    function gesicht() {
+      if (aus) return;
+      tier.textContent = wut > 70 ? "😾" : wut > 40 ? "😼" : "😺";
+    }
+    function neuerWunsch() {
+      wunsch = wuensche[erfuellt];
+      wunschSeit = performance.now();
+      blase.textContent = WUNSCH[wunsch];
+      blase.className = "as-kater-blase neu";
+      setTimeout(function () { blase.classList.remove("neu"); }, 300);
+      streichel.classList.toggle("an", wunsch === "streicheln");
+    }
+    function zufrieden(text) {
+      erfuellt++;
+      wut = Math.max(0, wut - 24);
+      info.textContent = "😴 " + erfuellt + " / " + ZIEL;
+      tier.textContent = "😻"; gesichtBis = performance.now() + 900;
+      sag(text, true);
+      wunsch = null;
+      blase.textContent = "💖";
+      streichel.classList.remove("an");
+      if (erfuellt >= ZIEL) return schluss(true);
+      pause = performance.now() + 650;
+    }
+    function aergern(menge, text) {
+      wut += menge;
+      tier.textContent = "🙀"; gesichtBis = performance.now() + 700;
+      tier.classList.remove("faucht"); void tier.offsetWidth; tier.classList.add("faucht");
+      sag(text, false);
+      if (wut >= 100) schluss(false);
+    }
+    function geben(ding, knopfEl) {
+      if (aus || !start) return;
+      napf.textContent = ding;
+      napf.className = "as-kater-napf rein";
+      clearTimeout(geben.t);
+      geben.t = setTimeout(function () { napf.textContent = ""; napf.className = "as-kater-napf"; }, 700);
+      if (knopfEl) { knopfEl.classList.remove("wackel"); void knopfEl.offsetWidth; knopfEl.classList.add("wackel"); }
+      if (wunsch && ding === WUNSCH[wunsch]) zufrieden(ding === "🥛" ? "Schlabber schlabber! 🥛" : "Mampf! 🐟");
+      else if (!wunsch) sag("Moment, er kaut noch.", false);
+      else aergern(14, ding === "🧦" ? "Eine SOCKE?! 🧦" : "Fauch! Das will er nicht.");
+    }
+    function streichelnStart(e) {
+      if (aus || !start) return;
+      e.preventDefault();
+      if (wunsch !== "streicheln") { aergern(10, wunsch ? "Fauch! Erst " + WUNSCH[wunsch] + "!" : "Moment, er kaut noch."); return; }
+      streichelStart = performance.now(); gekratzt = false;
+      tier.classList.add("gestreichelt");
+    }
+    function streichelnEnde() {
+      if (!streichelStart) return;
+      var dauer = (performance.now() - streichelStart) / 1000;
+      streichelStart = 0;
+      tier.classList.remove("gestreichelt");
+      sBalken.style.width = "0";
+      if (aus || gekratzt) return;
+      if (dauer >= STREICHEL_MIN) zufrieden("Schnurrrr… 💕");
+      else sag("Etwas länger streicheln!", false);
+    }
+    tier.addEventListener("pointerdown", streichelnStart);
+    tier.addEventListener("pointerup", streichelnEnde);
+    tier.addEventListener("pointerleave", streichelnEnde);
+    tier.addEventListener("pointercancel", streichelnEnde);
+    tier.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+    function schritt(jetzt) {
+      if (aus) return;
+      var dt = Math.min(0.05, (jetzt - letzte) / 1000); letzte = jetzt;
+      var rest = DAUER - (jetzt - start) / 1000;
+      uhr.textContent = "0:" + ("0" + Math.max(0, Math.ceil(rest))).slice(-2);
+      uhr.classList.toggle("knapp", rest <= 5);
+      if (rest <= 0) return schluss(false);
+      if (!wunsch && jetzt >= pause && erfuellt < ZIEL) neuerWunsch();
+      // Wut steigt langsam, schneller wenn ein Wunsch lange offen ist
+      var offen = wunsch ? (jetzt - wunschSeit) / 1000 : 0;
+      wut += dt * (3 + (offen > 4 ? 4 : 0));
+      if (streichelStart) {
+        var s = (jetzt - streichelStart) / 1000;
+        sBalken.style.width = Math.min(100, s / (STREICHEL_MAX + 0.4) * 100) + "%";
+        sBalken.classList.toggle("genug", s >= STREICHEL_MIN && s < STREICHEL_MAX);
+        if (s >= STREICHEL_MAX && !gekratzt) {
+          gekratzt = true; streichelStart = 0; tier.classList.remove("gestreichelt"); sBalken.style.width = "0";
+          aergern(22, "Zu lange! Kratz! 😾");
+          if (aus) return;
+        }
+      }
+      if (wut >= 100) return schluss(false);
+      wutBalken.style.width = Math.min(100, wut) + "%";
+      wutBalken.classList.toggle("heiss", wut > 75);
+      if (jetzt > gesichtBis) gesicht();
+      rahmen = requestAnimationFrame(schritt);
+    }
+    function schluss(ok) {
+      if (aus) return;
+      aus = true; cancelAnimationFrame(rahmen);
+      var zeit = (performance.now() - start) / 1000;
+      wutBalken.style.width = Math.min(100, wut) + "%";
+      streichel.classList.remove("an");
+      buehne.classList.add(ok ? "geschafft" : "verloren");
+      if (ok) {
+        tier.textContent = "😽"; blase.textContent = "💤";
+        ergebnisZeigen(behaelter, true, "Zzzz… 😴", "Der Kater schläft zufrieden ein. Geschafft in " + zeit.toFixed(1).replace(".", ",") + " Sekunden!");
+        fertig("geschafft (" + zeit.toFixed(1).replace(".", ",") + " s)");
+      } else {
+        tier.textContent = "😾"; blase.textContent = wut >= 100 ? "💢" : "⏰";
+        ergebnisZeigen(behaelter, false, wut >= 100 ? "MIAU!! 💢" : "Zeit um!", (wut >= 100 ? "Der Kater ist beleidigt abgerauscht. " : "") + erfuellt + " von " + ZIEL + " Wünschen erfüllt.");
+        fertig("nicht geschafft (" + erfuellt + "/" + ZIEL + (wut >= 100 ? ", zu wütend" : "") + ")");
+      }
+    }
+
+    startKnopf(behaelter, "🐈 Kater beruhigen", function () {
+      behaelter.append(kopf, buehne);
+      start = letzte = performance.now();
+      pause = start + 400;
+      gesicht();
+      wutBalken.style.width = wut + "%";
+      rahmen = requestAnimationFrame(schritt);
+    }, opt);
+    return { stopp: function () { aus = true; cancelAnimationFrame(rahmen); clearTimeout(sag.t); clearTimeout(geben.t); } };
+  }
+
+  // ============================================================
+  //  Wordle (Türchen 20): 5 Buchstaben, 6 Versuche, Deutsch oder Englisch
+  //  Jede Buchstabenkombination ist als Versuch erlaubt.
+  // ============================================================
+  function wordle(behaelter, opt, fertig) {
+    var VERSUCHE = 6, LAENGE = 5;
+    var SPRACHEN = {
+      de: { name: "Deutsch", wort: "OPTIK", tasten: ["QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "↵YXCVBNM⌫"] },
+      en: { name: "English", wort: "OPTIC", tasten: ["QWERTYUIOP", "ASDFGHJKL", "↵ZXCVBNM⌫"] }
+    };
+    var aus = false, sprache = null, zeile = 0, eingabe = "", zellen = [], tastenEl = {}, gestartet = false, reihen = [];
+    behaelter.appendChild(neu("p", "as-hinweis", "In welcher Sprache möchtest du spielen?"));
+    var wahl = neu("div", "as-wd-wahl");
+    ["de", "en"].forEach(function (k) {
+      var b = knopf(k === "de" ? "🇩🇪 Deutsch" : "🇬🇧 English");
+      b.addEventListener("click", function () { wahl.remove(); hinweisEl.remove(); los(k); });
+      wahl.appendChild(b);
+    });
+    var hinweisEl = behaelter.lastChild;
+    behaelter.appendChild(wahl);
+
+    function los(k) {
+      sprache = SPRACHEN[k];
+      behaelter.appendChild(neu("p", "as-hinweis", "Sprache: " + sprache.name + ". Tippe los, Enter schickt den Versuch ab."));
+      var gitter = neu("div", "as-wd-gitter notranslate");
+      gitter.setAttribute("translate", "no");
+      for (var r = 0; r < VERSUCHE; r++) {
+        var reihe = neu("div", "as-wd-reihe");
+        zellen[r] = [];
+        for (var c = 0; c < LAENGE; c++) { var z = neu("div", "as-wd-zelle", ""); reihe.appendChild(z); zellen[r].push(z); }
+        reihen.push(reihe);
+        gitter.appendChild(reihe);
+      }
+      behaelter.appendChild(gitter);
+      var tastatur = neu("div", "as-wd-tastatur notranslate");
+      tastatur.setAttribute("translate", "no");
+      sprache.tasten.forEach(function (zeileText) {
+        var reihe = neu("div", "as-wd-treihe");
+        Array.from(zeileText).forEach(function (t) {
+          var b = neu("button", "as-wd-taste" + (t === "↵" || t === "⌫" ? " breit" : ""), t === "↵" ? "Enter" : t); b.type = "button";
+          b.addEventListener("click", function () { druck(t === "↵" ? "Enter" : t === "⌫" ? "Backspace" : t); });
+          reihe.appendChild(b);
+          tastenEl[t] = b;
+        });
+        tastatur.appendChild(reihe);
+      });
+      behaelter.appendChild(tastatur);
+      document.addEventListener("keydown", taste);
+    }
+    function taste(e) {
+      if (aus || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Enter" || e.key === "Backspace" || /^[a-zäöü]$/i.test(e.key)) { e.preventDefault(); druck(e.key); }
+    }
+    function malen() {
+      for (var c = 0; c < LAENGE; c++) {
+        zellen[zeile][c].textContent = eingabe[c] || "";
+        zellen[zeile][c].classList.toggle("voll", !!eingabe[c]);
+      }
+    }
+    function druck(k) {
+      if (aus || !sprache) return;
+      if (k === "Backspace") { eingabe = eingabe.slice(0, -1); return malen(); }
+      if (k === "Enter") {
+        if (eingabe.length < LAENGE) {
+          var r = reihen[zeile]; r.classList.remove("wackel"); void r.offsetWidth; r.classList.add("wackel");
+          return;
+        }
+        return pruefen();
+      }
+      if (eingabe.length < LAENGE) { eingabe += k.toLocaleUpperCase("de"); malen(); }
+    }
+    function pruefen() {
+      if (!gestartet) { gestartet = true; if (opt && opt.gestartet) opt.gestartet(); }
+      var wort = sprache.wort, ergebnis = [], rest = {};
+      for (var i = 0; i < LAENGE; i++) {
+        if (eingabe[i] === wort[i]) ergebnis[i] = "gruen";
+        else rest[wort[i]] = (rest[wort[i]] || 0) + 1;
+      }
+      for (i = 0; i < LAENGE; i++) {
+        if (ergebnis[i]) continue;
+        if (rest[eingabe[i]]) { ergebnis[i] = "gelb"; rest[eingabe[i]]--; } else ergebnis[i] = "grau";
+      }
+      var RANG = { grau: 1, gelb: 2, gruen: 3 };
+      ergebnis.forEach(function (farbe, i) {
+        var z = zellen[zeile][i];
+        z.style.animationDelay = (i * 0.12) + "s";
+        z.classList.add("dreh", farbe);
+        var t = tastenEl[eingabe[i]];
+        if (t) {
+          var alt = t.dataset.farbe;
+          if (!alt || RANG[farbe] > RANG[alt]) { t.dataset.farbe = farbe; t.className = t.className.replace(/ (gruen|gelb|grau)/g, "") + " " + farbe; }
+        }
+      });
+      var geloest = eingabe === wort;
+      zeile++;
+      eingabe = "";
+      if (geloest || zeile >= VERSUCHE) {
+        aus = true;
+        document.removeEventListener("keydown", taste);
+        setTimeout(function () {
+          if (geloest) {
+            ergebnisZeigen(behaelter, true, wort + " 🎉", "Gelöst im " + zeile + ". Versuch!");
+            fertig("geschafft (" + zeile + "/" + VERSUCHE + ", " + sprache.name + ")");
+          } else {
+            ergebnisZeigen(behaelter, false, "Schade!", "Gesucht war: " + wort);
+            fertig("nicht geschafft (X/" + VERSUCHE + ", " + sprache.name + ")");
+          }
+        }, 800);
+      }
+    }
+    return { stopp: function () { aus = true; document.removeEventListener("keydown", taste); } };
+  }
+
+  // ============================================================
+  //  Flappy Schlitten (Türchen 24): Klick = hoch, 3 Schlitten, bester Flug zählt,
+  //  mindestens 8 Geschenke (geschaffte Schornsteine) in einem Flug
+  // ============================================================
+  function flappy(behaelter, opt, fertig) {
+    var W = 600, H = 420, LEBEN = 3, NOETIG = 8;
+    var SCHWERKRAFT = 1250, SPRUNG = -370, LUECKE = 165, BREITE = 64, ABSTAND = 1.55, SPIELER_X = 150;
+    var canvas = neu("canvas", "as-flappy");
+    canvas.width = W; canvas.height = H;
+    canvas.style.touchAction = "none";
+    var ctx = canvas.getContext("2d");
+    var kopf = neu("div", "as-kopf");
+    var info = neu("span", "", "🎁 0");
+    var lebenEl = neu("span", "as-uhr", "");
+    kopf.append(info, lebenEl);
+    var steuer = neu("div", "as-flappy-steuer");
+
+    var sterne = [];
+    for (var i = 0; i < 60; i++) sterne.push({ x: Math.random() * W, y: Math.random() * H * 0.75, r: Math.random() * 1.6 + 0.3 });
+    var flocken = [];
+    for (i = 0; i < 45; i++) flocken.push({ x: Math.random() * W, y: Math.random() * H, v: 20 + Math.random() * 40, r: Math.random() * 2 + 1 });
+
+    var leben = LEBEN, bester = 0, punkte = 0, y, v, hindernisse, geschenke, laeuft = false, wartet = true, aus = false, rahmen = 0, letzte = 0, bisNaechstes = 0, tempo = 0, zeit = 0;
+
+    function reset() {
+      y = H / 2 - 30; v = 0; hindernisse = []; geschenke = []; punkte = 0; bisNaechstes = 0.6; tempo = 175; zeit = 0;
+      info.textContent = "🎁 0";
+      lebenEl.textContent = "🛷".repeat(leben) + (bester ? "  Bestes: " + bester : "");
+    }
+    function neuesHindernis() {
+      var mitte = 100 + Math.random() * (H - 260);
+      hindernisse.push({ x: W + 10, oben: mitte - LUECKE / 2, unten: mitte + LUECKE / 2, geschafft: false, haus: Math.random() < 0.5 ? "#7a2e1e" : "#3d5a80" });
+    }
+    function flattern() {
+      if (aus) return;
+      if (wartet) { wartet = false; laeuft = true; }
+      if (laeuft) v = SPRUNG;
+    }
+
+    function emoji(e, x, yy, groesse, spiegeln) {
+      ctx.save();
+      ctx.translate(x, yy);
+      if (spiegeln) ctx.scale(-1, 1);
+      ctx.font = groesse + "px serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(e, 0, 0);
+      ctx.restore();
+    }
+    function zeichne() {
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#050b1f"); g.addColorStop(1, "#1b3a6b");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff";
+      sterne.forEach(function (s) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(zeit * 2 + s.x); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#fff8d0"; ctx.beginPath(); ctx.arc(W - 70, 60, 28, 0, 7); ctx.fill();
+      ctx.fillStyle = "#050b1f"; ctx.beginPath(); ctx.arc(W - 58, 52, 24, 0, 7); ctx.fill();
+      hindernisse.forEach(function (h) {
+        // oben: Schneewolke mit Eiszapfen
+        ctx.fillStyle = "#cfd8e6";
+        ctx.fillRect(h.x, 0, BREITE, h.oben - 14);
+        ctx.beginPath();
+        for (var k = 0; k < 4; k++) ctx.arc(h.x + 8 + k * 16, h.oben - 16, 14, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = "#a9d6ff";
+        for (k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(h.x + 4 + k * 14, h.oben - 6); ctx.lineTo(h.x + 11 + k * 14, h.oben - 6); ctx.lineTo(h.x + 7.5 + k * 14, h.oben + 8); ctx.fill(); }
+        // unten: Haus mit Schornstein
+        var dachY = Math.min(h.unten + 45, H - 55);
+        ctx.fillStyle = h.haus;
+        ctx.fillRect(h.x - 30, dachY + 30, BREITE + 60, H - dachY);
+        ctx.fillStyle = "#ffd76a";
+        ctx.fillRect(h.x - 14, dachY + 52, 18, 18); ctx.fillRect(h.x + BREITE - 4, dachY + 52, 18, 18);
+        ctx.fillStyle = "#2b1d14";
+        ctx.beginPath(); ctx.moveTo(h.x - 40, dachY + 32); ctx.lineTo(h.x + BREITE / 2, dachY - 12); ctx.lineTo(h.x + BREITE + 40, dachY + 32); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.moveTo(h.x - 40, dachY + 32); ctx.lineTo(h.x + BREITE / 2, dachY - 12); ctx.lineTo(h.x + BREITE + 40, dachY + 32); ctx.lineTo(h.x + BREITE + 30, dachY + 26); ctx.lineTo(h.x + BREITE / 2, dachY - 4); ctx.lineTo(h.x - 30, dachY + 26); ctx.fill();
+        ctx.fillStyle = "#9c3b24";
+        ctx.fillRect(h.x, h.unten, BREITE, dachY - h.unten + 20);
+        ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 1;
+        for (var yy = h.unten + 12; yy < dachY + 10; yy += 12) { ctx.beginPath(); ctx.moveTo(h.x, yy); ctx.lineTo(h.x + BREITE, yy); ctx.stroke(); }
+        ctx.fillStyle = "#fff"; ctx.fillRect(h.x - 5, h.unten - 6, BREITE + 10, 12);
+      });
+      geschenke.forEach(function (p) { emoji("🎁", p.x, p.y, 22); });
+      ctx.fillStyle = "#fff";
+      flocken.forEach(function (f) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); });
+      // Schlitten: Rentier vorne, Weihnachtsmann im Schlitten
+      var neigung = Math.max(-0.4, Math.min(0.5, v / 900));
+      ctx.save();
+      ctx.translate(SPIELER_X, y);
+      ctx.rotate(neigung);
+      emoji("🦌", 44, -6, 34, true);
+      ctx.strokeStyle = "#c8a24a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(8, 2); ctx.lineTo(30, 4); ctx.stroke();
+      emoji("🎅", -4, -16, 28);
+      emoji("🛷", -2, 6, 38);
+      ctx.restore();
+      if (wartet && !aus) {
+        ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, H / 2 + 40, W, 56);
+        ctx.fillStyle = "#ffd700"; ctx.font = "28px Bangers, Impact, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("Klicken, tippen oder Leertaste zum Losfliegen!", W / 2, H / 2 + 68);
+      }
+    }
+    function schritt(jetzt) {
+      if (aus) return;
+      var dt = Math.min(0.033, (jetzt - letzte) / 1000); letzte = jetzt;
+      zeit += dt;
+      flocken.forEach(function (f) { f.y += f.v * dt; f.x -= (laeuft ? tempo * 0.3 : 10) * dt; if (f.y > H) f.y = -5; if (f.x < 0) f.x = W; });
+      if (laeuft) {
+        tempo += 3 * dt;
+        v += SCHWERKRAFT * dt; y += v * dt;
+        if (y < 18) { y = 18; v = 0; }
+        bisNaechstes -= dt;
+        if (bisNaechstes <= 0) { neuesHindernis(); bisNaechstes = ABSTAND; }
+        hindernisse.forEach(function (h) {
+          h.x -= tempo * dt;
+          if (!h.geschafft && h.x + BREITE < SPIELER_X - 10) {
+            h.geschafft = true; punkte++;
+            info.textContent = "🎁 " + punkte;
+            geschenke.push({ x: SPIELER_X - 10, y: y + 10, ziel: h });
+          }
+        });
+        hindernisse = hindernisse.filter(function (h) { return h.x > -BREITE - 60; });
+        geschenke.forEach(function (p) { p.x += ((p.ziel.x + BREITE / 2) - p.x) * Math.min(1, dt * 6); p.y += 260 * dt; });
+        geschenke = geschenke.filter(function (p) { return p.y < p.ziel.unten; });
+        // Kollision: zwei Kreise (Schlitten und Rentier)
+        var treffer = y > H - 14;
+        [[SPIELER_X - 2, y, 17], [SPIELER_X + 44, y - 6, 12]].forEach(function (k) {
+          hindernisse.forEach(function (h) {
+            var nx = Math.max(h.x, Math.min(k[0], h.x + BREITE));
+            if (Math.abs(nx - k[0]) < k[2] && (k[1] - k[2] + 4 < h.oben || k[1] + k[2] - 4 > h.unten)) treffer = true;
+          });
+        });
+        if (treffer) return absturz();
+      } else if (wartet) {
+        y = H / 2 - 30 + Math.sin(zeit * 3) * 8;
+      }
+      zeichne();
+      rahmen = requestAnimationFrame(schritt);
+    }
+    function absturz() {
+      laeuft = false;
+      leben--;
+      bester = Math.max(bester, punkte);
+      zeichne();
+      ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#ff2d55"; ctx.font = "54px Bangers, Impact, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("BUMMS! 💥", W / 2, H / 2 - 30);
+      ctx.fillStyle = "#fff"; ctx.font = "26px Bangers, Impact, sans-serif";
+      ctx.fillText(punkte + " Geschenke ausgeliefert", W / 2, H / 2 + 20);
+      lebenEl.textContent = "🛷".repeat(leben) + "  Bestes: " + bester;
+      steuer.innerHTML = "";
+      if (leben <= 0) return schluss();
+      var weiter = knopf("🛷 Nächster Schlitten (noch " + leben + ")");
+      weiter.addEventListener("click", function () { steuer.innerHTML = ""; neuerFlug(); });
+      steuer.appendChild(weiter);
+      if (bester >= NOETIG) {
+        var fertigKnopf = knopf("✅ Ergebnis abgeben (" + bester + " Geschenke)");
+        fertigKnopf.addEventListener("click", function () { steuer.innerHTML = ""; schluss(); });
+        steuer.appendChild(fertigKnopf);
+      }
+    }
+    function neuerFlug() {
+      reset(); wartet = true; laeuft = false;
+      letzte = performance.now();
+      rahmen = requestAnimationFrame(schritt);
+    }
+    function schluss() {
+      aus = true; cancelAnimationFrame(rahmen);
+      document.removeEventListener("keydown", taste);
+      var ok = bester >= NOETIG;
+      ergebnisZeigen(behaelter, ok, bester + " 🎁",
+        ok ? "Ho ho ho! Alle Kinder bekommen ihre Geschenke. Frohe Weihnachten!" : "Nötig waren " + NOETIG + ". Ein paar Kinder bekommen dieses Jahr Socken.");
+      fertig((ok ? "geschafft" : "nicht geschafft") + " (" + bester + " Geschenke)");
+    }
+    function taste(e) {
+      if (e.key === " " || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        if (e.target && /^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName) && e.key !== " ") return;
+        e.preventDefault();
+        if (!e.repeat) flattern();
+      }
+    }
+    canvas.addEventListener("pointerdown", function (e) { e.preventDefault(); flattern(); });
+
+    behaelter.appendChild(neu("p", "as-hinweis", "Klick = Schlitten flattert hoch. 3 Schlitten, bester Flug zählt, mindestens " + NOETIG + " Geschenke."));
+    startKnopf(behaelter, "🎅 Los geht's!", function () {
+      behaelter.append(kopf, canvas, steuer);
+      document.addEventListener("keydown", taste);
+      neuerFlug();
+    }, opt);
+    return { stopp: function () { aus = true; cancelAnimationFrame(rahmen); document.removeEventListener("keydown", taste); } };
+  }
+
+  window.AdventSpiele = { tippen: tippen, giessen: giessen, kaffee: kaffee, pong: pong, fehler: fehler, schneeball: schneeball, memory: memory, zutaten: zutaten, kater: kater, wordle: wordle, flappy: flappy };
 })();

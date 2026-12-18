@@ -17,7 +17,7 @@ import { SAMMLUNG } from "../advent-sammlung.mjs";
 import { LOESUNGEN } from "../advent-loesungen.mjs";
 import {
   normName, nameKey, offeneTuerchen, vorbei, aufgedeckt, neueAntwort, uebersicht,
-  loesungenZusammen, richtig, aufloesung, normAntwort, SPIEL_ANTWORT
+  loesungenZusammen, richtig, aufloesung, normAntwort, SPIEL_ANTWORT, punkteFuer, maxPunkte
 } from "../advent-logik.mjs";
 
 const json = (daten, status = 200) =>
@@ -38,8 +38,15 @@ const loesungen = () => loesungenZusammen(LOESUNGEN, process.env.ADVENT_LOESUNGE
 
 function oeffentlich(r) {
   if (!r) return null;
-  const { titel, typ, spiel, text, frage, link, zeitAufgabe, bild, spalten, zeilen, zeit } = r;
-  return { titel, typ, spiel, text, frage, link, zeitAufgabe, bild, spalten, zeilen, zeit };
+  const { titel, typ, spiel, text, frage, link, zeitAufgabe, bild, spalten, zeilen, zeit, teile, tafel, durchsagen, tippKosten } = r;
+  // Der Tipp selbst (r.tipp) bleibt auf dem Server, bis jemand ihn bewusst aufdeckt
+  return { titel, typ, spiel, text, frage, link, zeitAufgabe, bild, spalten, zeilen, zeit, teile, tafel, durchsagen, tippKosten, hatTipp: !!r.tipp };
+}
+
+// Punkte zusätzlich zu richtig/falsch, nur bei Rätseln mit mehreren Teilen interessant
+function punkteInfo(aus, antwort, l, tippGenutzt) {
+  if (l && l.teile) { aus.punkte = punkteFuer(antwort, l, tippGenutzt); aus.maxPunkte = maxPunkte(l); aus.tippGenutzt = !!tippGenutzt; }
+  return aus;
 }
 
 // Rätsel und Lösung im Testmodus finden (Türchen Nummer oder Sammlung Kennung)
@@ -57,6 +64,7 @@ async function testmodus(req, url) {
       return json({ tuerchen, sammlung });
     }
     const { r } = testZiel(Number(url.searchParams.get("tuer")), url.searchParams.get("sammlung"));
+    if (url.searchParams.has("tipp")) return json({ tipp: r && r.tipp ? r.tipp : null });
     return json({ raetsel: oeffentlich(r) });
   }
   let body;
@@ -64,7 +72,7 @@ async function testmodus(req, url) {
   const { r, l } = testZiel(Number(body.tuer), body.sammlung);
   if (!r) return json({ fehler: "Dieses Rätsel gibt es nicht." }, 404);
   const antwort = normAntwort(body.antwort, r.typ);
-  return json({ antwort, richtig: l ? richtig(antwort, l) : null, aufloesung: aufloesung(l) });
+  return json(punkteInfo({ antwort, richtig: l ? richtig(antwort, l) : null, aufloesung: aufloesung(l) }, antwort, l, !!body.tipp));
 }
 
 export default async (req) => {
@@ -99,8 +107,20 @@ export default async (req) => {
         if (!Number.isInteger(tuer) || tuer < 1 || tuer > 24) return json({ fehler: "Dieses Türchen gibt es nicht." }, 400);
         if (name.length < 2) return json({ fehler: "Bitte einen Namen mit mindestens 2 Zeichen eingeben." }, 400);
         if (tuer > offeneTuerchen(jetzt)) return json({ fehler: "zu früh", zuFrueh: true }, 403);
-        const person = await store.get(schluessel(name), { type: "json" });
+        let person = await store.get(schluessel(name), { type: "json" });
         const alt = person && person.antworten && person.antworten[tuer];
+        const r = RAETSEL[tuer];
+        // Tipp aufdecken: wird vor dem Antworten vermerkt und kostet Punkte
+        if (url.searchParams.has("tipp")) {
+          if (!r || !r.tipp) return json({ fehler: "Für dieses Türchen gibt es keinen Tipp." }, 404);
+          if (!alt && !vorbei(jetzt)) {
+            person = person || { name, antworten: {} };
+            person.tipps = { ...(person.tipps || {}), [tuer]: true };
+            await store.setJSON(schluessel(name), person);
+          }
+          return json({ tipp: r.tipp });
+        }
+        const tippGenutzt = !!(person && person.tipps && person.tipps[tuer]);
         const antwort = {
           tuer,
           raetsel: oeffentlich(RAETSEL[tuer]),
@@ -108,10 +128,12 @@ export default async (req) => {
           vorbei: vorbei(jetzt),
           aufgedeckt: aufgedeckt(tuer, jetzt)
         };
+        if (tippGenutzt && r && r.tipp) { antwort.tipp = r.tipp; antwort.tippGenutzt = true; }
         if (alt && aufgedeckt(tuer, jetzt)) {
           const l = loesungen()[tuer];
           antwort.aufloesung = aufloesung(l);
           antwort.richtig = l ? richtig(alt.antwort, l) : null;
+          punkteInfo(antwort, alt.antwort, l, tippGenutzt);
         }
         return json(antwort);
       }
@@ -132,6 +154,7 @@ export default async (req) => {
         const l = loesungen()[tuer];
         aus.aufloesung = aufloesung(l);
         aus.richtig = l ? richtig(gespeichert, l) : null;
+        punkteInfo(aus, gespeichert, l, ergebnis.person.tipps && ergebnis.person.tipps[tuer]);
       }
       return json(aus, 201);
     }

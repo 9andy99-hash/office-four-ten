@@ -97,17 +97,19 @@
       var medaille = x.punkte > 0 ? (["🥇 ", "🥈 ", "🥉 "][platz - 1] || platz + ". ") : "🎄 ";
       tr.appendChild(neu("td", "", medaille + x.name));
       tr.appendChild(neu("td", "", x.tuerchen + (x.tuerchen === 1 ? " Türchen" : " Türchen")));
-      tr.appendChild(neu("td", "", x.punkte + " richtig"));
+      tr.appendChild(neu("td", "", zahlText(x.punkte) + (x.punkte === 1 ? " Punkt" : " Punkte")));
       liste.appendChild(tr);
     });
     hinweis.textContent = stand.vorbei
-      ? "Endstand! Ein Punkt pro richtig gelöstem Türchen."
+      ? "Endstand! Ein Punkt pro richtig gelöstem Türchen, beim Doppelrätsel (Türchen 23) bis zu zwei."
       : "Ein Türchen zählt ab dem nächsten Tag, dann gibt es auch die Lösung. Endstand am 24.12. um 24 Uhr.";
     hinweis.textContent += " JJ und Andy spielen außer Konkurrenz (sie haben die Rätsel gebaut) und tauchen nur in den Bestenlisten der Mini Games auf.";
   }
 
+  function zahlText(x) { return String(Math.round(x * 10) / 10).replace(".", ","); }
+
   // ---------- Bestenlisten der Mini Games ----------
-  var SYMBOL = { keks: "🍪", kopfrechnen: "🦌", puzzle: "🧩", tippen: "⌨️", giessen: "🪴", kaffee: "☕", pong: "🏓", fehler: "🔍", schneeball: "❄️", memory: "🃏", zutaten: "🥣" };
+  var SYMBOL = { keks: "🍪", kopfrechnen: "🦌", puzzle: "🧩", tippen: "⌨️", giessen: "🪴", kaffee: "☕", pong: "🏓", fehler: "🔍", schneeball: "❄️", memory: "🃏", zutaten: "🥣", kater: "🐈", wordle: "🔤", flappy: "🛷" };
   // Höher ist besser. Abgebrochen ganz unten.
   function wertung(typ, spiel, a) {
     var m;
@@ -121,6 +123,9 @@
     if (spiel === "schneeball") return (m = /\((\d+) Treffer\)/.exec(a)) ? +m[1] : -1;
     if (spiel === "zutaten") return (m = /\((-?\d+) Punkte\)/.exec(a)) ? +m[1] : -1e5;
     if (spiel === "memory") return (m = /\((\d+),(\d) s/.exec(a)) ? 1000 - (+m[1] + m[2] / 10) : (m = /\((\d) von 8/.exec(a)) ? +m[1] - 1000 : -1;
+    if (spiel === "kater") return (m = /\((\d+),(\d) s\)/.exec(a)) ? 1000 - (+m[1] + m[2] / 10) : (m = /\((\d)\/5/.exec(a)) ? +m[1] - 1000 : -1e4;
+    if (spiel === "wordle") return (m = /^geschafft \((\d)\/6/.exec(a)) ? 10 - m[1] : 0;
+    if (spiel === "flappy") return (m = /\((\d+) Geschenk/.exec(a)) ? +m[1] : -1;
     if (spiel === "kaffee") return (m = /(\d+) ms/.exec(a)) ? 1e5 - m[1] : -1;
     if (spiel === "pong") return (m = /\((\d+):(\d+)\)/.exec(a)) ? m[1] * 100 - m[2] : -1;
     return /^geschafft/.test(a) ? 1 : 0;
@@ -267,9 +272,23 @@
       inhalt.appendChild(neu("p", "", "Die Wichtel sind mit diesem Türchen noch nicht fertig. Schau später nochmal vorbei!"));
       return;
     }
-    zeige(vorsilbe + ": " + r.titel, r.typ === "puzzle");
+    zeige(vorsilbe + ": " + r.titel, r.typ === "puzzle" || !!r.tafel);
     var text = Array.isArray(r.text) ? r.text : [r.text];
     text.forEach(function (absatz) { if (absatz) inhalt.appendChild(neu("p", "", absatz)); });
+    if (r.tafel) inhalt.appendChild(tafelBauen(r.tafel, r.durchsagen));
+    var tippBox = null;
+    if (r.teile) {
+      r.teile.forEach(function (teil) {
+        var box = neu("div", "ak-teil");
+        box.appendChild(neu("h3", "", teil.titel));
+        (teil.text || []).forEach(function (absatz) { box.appendChild(neu("p", "", absatz)); });
+        if (teil.frage) box.appendChild(neu("p", "ak-frage", teil.frage));
+        if (teil.mitTipp && r.hatTipp) { tippBox = neu("div", "ak-tipp"); box.appendChild(tippBox); }
+        teil.box = box;
+        inhalt.appendChild(box);
+      });
+    }
+    if (tippBox) tippZeigen(tippBox, ziel, name, r, d);
     if (r.frage) inhalt.appendChild(neu("p", "ak-frage", r.frage));
     if (r.link) {
       var a = neu("a", "rate-knopf ak-link", "Zum Rätsel ▶"); a.href = r.link;
@@ -290,6 +309,7 @@
       return;
     }
     if (SPIEL_TYPEN[r.typ]) return miniSpiel(ziel, name, r);
+    if (r.typ === "doppel") return doppelForm(ziel, name, r, d);
 
     var form = neu("form", "ak-antwort");
     form.setAttribute("autocomplete", "off");
@@ -322,10 +342,95 @@
     feld.focus();
   }
 
+  // ---------- Abfahrtstafel (z. B. Türchen 21) ----------
+  function tafelBauen(t, durchsagen) {
+    var box = neu("div", "ak-tafel");
+    if (t.titel) box.appendChild(neu("div", "ak-tafel-titel", "🚆 " + t.titel));
+    var huelle = neu("div", "ak-tafel-scroll");
+    var tab = neu("table");
+    var kr = neu("tr");
+    (t.kopf || []).forEach(function (k) { kr.appendChild(neu("th", "", k)); });
+    tab.appendChild(kr);
+    (t.zeilen || []).forEach(function (z) {
+      var tr = neu("tr");
+      z.forEach(function (zelle) { tr.appendChild(neu("td", "", zelle)); });
+      tab.appendChild(tr);
+    });
+    huelle.appendChild(tab);
+    box.appendChild(huelle);
+    if (durchsagen && durchsagen.length) {
+      var ds = neu("div", "ak-durchsagen");
+      ds.appendChild(neu("div", "ak-durchsagen-titel", "📢 Aktuelle Durchsagen"));
+      durchsagen.forEach(function (x) { ds.appendChild(neu("p", "", x)); });
+      box.appendChild(ds);
+    }
+    return box;
+  }
+
+  // ---------- Doppelrätsel (Typ "doppel") mit Tipp gegen Punktabzug ----------
+  function tippZeigen(box, ziel, name, r, d) {
+    box.innerHTML = "";
+    if (d.tipp) {
+      box.classList.add("offen");
+      box.appendChild(neu("b", "", "💡 Tipp: "));
+      box.appendChild(document.createTextNode(d.tipp));
+      if (!TEST) box.appendChild(neu("small", "", " (aufgedeckt, kostet " + (r.tippKosten || "Punkte") + ")"));
+      return;
+    }
+    if (d.antwort !== null && d.antwort !== undefined) return;   // schon beantwortet, ohne Tipp: nichts zeigen
+    var b = neu("button", "ak-tipp-knopf", "💡 Tipp aufdecken (kostet " + (r.tippKosten || "Punkte") + ")"); b.type = "button";
+    var sicher = false;
+    b.addEventListener("click", function () {
+      if (!sicher) { sicher = true; b.textContent = "Wirklich? Das kostet " + (r.tippKosten || "Punkte") + ". Nochmal klicken zum Aufdecken."; b.classList.add("warnung"); return; }
+      b.disabled = true;
+      var url = TEST ? API + "?test=1&tuer=" + ziel.tuer + "&tipp=1" : API + "?tuer=" + ziel.tuer + "&name=" + encodeURIComponent(name) + "&tipp=1";
+      holeJson(url).then(function (x) {
+        if (!x.ok || !x.j.tipp) { b.disabled = false; b.textContent = (x.j && x.j.fehler) || "Tipp gerade nicht erreichbar."; return; }
+        d.tipp = x.j.tipp; d.tippGenutzt = true;
+        tippZeigen(box, ziel, name, r, d);
+      }).catch(function () { b.disabled = false; b.textContent = "Verbindung klappt gerade nicht. Nochmal versuchen."; });
+    });
+    box.appendChild(b);
+  }
+
+  function doppelForm(ziel, name, r, d) {
+    var felder = r.teile.map(function (teil) {
+      var feld = neu("input"); feld.type = "text"; feld.required = true;
+      feld.maxLength = teil.typ === "zahl" ? 15 : 80;
+      if (teil.typ === "zahl") { feld.inputMode = "decimal"; feld.placeholder = "Zahl eingeben"; } else feld.placeholder = "Deine Antwort";
+      feld.setAttribute("aria-label", teil.frage || teil.titel);
+      var zeile = neu("div", "ak-antwort ak-teil-antwort");
+      zeile.appendChild(feld);
+      teil.box.appendChild(zeile);
+      return feld;
+    });
+    var knopf = neu("button", "rate-knopf", "Beide Antworten versiegeln ✉️"); knopf.type = "button";
+    inhalt.appendChild(knopf);
+    inhalt.appendChild(neu("p", "rate-hinweis", TEST ? "Testmodus: Die Antworten werden nur geprüft, nicht gespeichert." : "Du antwortest als " + name + ". Nur ein Versuch, beide Antworten werden zusammen versiegelt."));
+    var meldung = neu("p", "rate-meldung fehler", "");
+    inhalt.appendChild(meldung);
+    knopf.addEventListener("click", function () {
+      var werte = felder.map(function (f) { return f.value.replace(/\|/g, "/").trim(); });
+      if (werte.some(function (w) { return !w; })) { meldung.textContent = "Bitte beide Teile beantworten."; return; }
+      for (var i = 0; i < werte.length; i++) {
+        if (r.teile[i].typ === "zahl" && !/^-?\d+([.,]\d+)?$/.test(werte[i].replace(/\s/g, ""))) { meldung.textContent = "Bei „" + r.teile[i].titel + "“ bitte nur eine Zahl eingeben."; return; }
+      }
+      knopf.disabled = true;
+      abgeben(ziel, name, werte.join(" | "), function (fehler, ergebnis) {
+        if (fehler) { knopf.disabled = false; meldung.textContent = fehler; return; }
+        felder.forEach(function (f) { f.disabled = true; });
+        knopf.remove(); meldung.remove();
+        inhalt.appendChild(ergebnisKasten(name, ergebnis.antwort, ergebnis));
+        if (TEST) inhalt.appendChild(nochmalKnopf(ziel));
+      }, { tipp: !!d.tippGenutzt });
+    });
+    felder[0].focus();
+  }
+
   // Antwort speichern (oder im Test nur prüfen). fertig(fehler, ergebnis)
-  function abgeben(ziel, name, wert, fertig) {
+  function abgeben(ziel, name, wert, fertig, extra) {
     var url = TEST ? API + "?test=1" : API;
-    var daten = TEST ? { tuer: ziel.tuer, sammlung: ziel.sammlung, antwort: wert } : { name: name, tuer: ziel.tuer, antwort: wert };
+    var daten = TEST ? { tuer: ziel.tuer, sammlung: ziel.sammlung, antwort: wert, tipp: !!(extra && extra.tipp) } : { name: name, tuer: ziel.tuer, antwort: wert };
     senden(url, daten)
       .then(function (x) {
         if (!x.ok) return fertig(x.j.fehler || "Das hat nicht geklappt.");
@@ -341,7 +446,15 @@
     var box = neu("div", "ak-fertig");
     box.appendChild(neu("span", "", TEST ? "Deine Antwort:" : "Deine Antwort, " + name + ":"));
     box.appendChild(neu("b", "", antwort));
-    if (d.aufgedeckt && d.aufloesung) {
+    if (d.aufgedeckt && d.aufloesung && d.maxPunkte) {
+      var p = d.punkte || 0;
+      box.appendChild(neu("p", "ak-urteil " + (p > 0 ? "gut" : "schlecht"),
+        (p >= d.maxPunkte ? "✅ " : p > 0 ? "🎯 " : "❌ ") + zahlText(p) + " von " + d.maxPunkte + " Punkten" + (d.tippGenutzt ? " (½ Punkt Abzug für den Tipp)" : "") + "."));
+      var loes2 = neu("div", "ak-loesung");
+      loes2.appendChild(neu("p", "ak-loesung-titel", "Lösung: " + d.aufloesung.loesung));
+      (d.aufloesung.erklaerung || []).forEach(function (absatz) { loes2.appendChild(neu("p", "", absatz)); });
+      box.appendChild(loes2);
+    } else if (d.aufgedeckt && d.aufloesung) {
       if (d.richtig === true) box.appendChild(neu("p", "ak-urteil gut", "✅ Richtig! Ein Punkt für dich."));
       else if (d.richtig === false) box.appendChild(neu("p", "ak-urteil schlecht", "❌ Leider nicht richtig."));
       var loes = neu("div", "ak-loesung");

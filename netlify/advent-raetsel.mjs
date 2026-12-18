@@ -4,8 +4,10 @@
 //
 // typ: "zahl" (nur Zahlen), "text" (freie Antwort), "keks" (Plätzchen Spiel, js/keks.js),
 //      "kopfrechnen" (js/kopfrechnen.js, zeitAufgabe), "puzzle" (js/puzzle.js, bild/spalten/zeilen/zeit)
-//      oder "spiel" mit spiel: "tippen" | "giessen" | "kaffee" | "pong" (js/advent-spiele.js),
+//      oder "spiel" mit spiel: "tippen", "giessen", "kaffee", "pong", "kater", "wordle", "flappy" … (js/advent-spiele.js),
+//      "doppel" (mehrere Teilfragen in teile, optional tipp: wird erst auf Klick geholt und kostet tippAbzug)
 //      Antwort ist dann "geschafft (…)" oder "nicht geschafft (…)", Lösung also "geschafft"
+// tafel/durchsagen (optional): Abfahrtstafel und Durchsagen, als Tabelle angezeigt
 // link (optional): eigene Seite für ein Mini Game, dann erscheint ein Knopf dorthin
 
 export const RAETSEL = {
@@ -211,72 +213,117 @@ export const RAETSEL = {
     ],
     frage: "Wie lautet das geheime Codewort?"
   },
+  // Sa 19.12.
   19: {
-    titel: "Der Kaffeedieb",
-    typ: "text",
+    titel: "Der Bürokater",
+    typ: "spiel",
+    spiel: "kater",
     text: [
-      "Skandal in Raum 410! Über Nacht ist die letzte Packung Kaffeebohnen verschwunden. Die Geschäftsleitung hat vier Verdächtige verhört. Genau EINER von ihnen lügt, alle anderen sagen die Wahrheit.",
-      "JJ: „Andy war's.“",
-      "Andy: „JJ lügt.“",
-      "Joni: „Ich war's nicht.“",
-      "JED: „JJ war's nicht, und ich war's auch nicht.“"
-    ],
-    frage: "Wer hat den Kaffee geklaut?"
+      "Ein Kater hat sich in Raum 410 eingeschlichen, und er hat ganz miese Laune. Bevor er die Pflanzen umschmeißt, muss er besänftigt werden.",
+      "So geht's: Schau in seine Sprechblase und gib ihm, was er will. Getränke stehen im Regal, Essen liegt im Schrank, einfach anklicken. Will er gestreichelt werden, halte ihn gedrückt, aber nicht zu lange!",
+      "Schaffst du 5 Wünsche, bevor seine Wut überkocht, schläft er zufrieden ein. Du hast 30 Sekunden. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
+    ]
   },
+  // So 20.12.
   20: {
-    titel: "Film ab!",
-    typ: "text",
+    titel: "Fünf Buchstaben",
+    typ: "spiel",
+    spiel: "wordle",
     text: [
-      "Die Redaktion hat einen Weihnachtsfilm-Klassiker in Emojis übersetzt:",
-      "🏠🎄 👦🏻😱 ✈️👨‍👩‍👧‍👦 🕵️‍♂️🕵️‍♂️ 🪤🔥",
-      "Deutscher oder englischer Titel, beides zählt."
-    ],
-    frage: "Welcher Film ist gesucht?"
+      "Heute wird geraten! Gesucht ist ein Wort mit 5 Buchstaben, und du hast 6 Versuche.",
+      "Du darfst vorher wählen, ob du auf Deutsch oder auf Englisch spielst. Gesucht ist in beiden Sprachen derselbe Begriff.",
+      "🟩 Grün: richtiger Buchstabe an der richtigen Stelle. 🟨 Gelb: Buchstabe kommt vor, steht aber woanders. ⬛ Grau: kommt gar nicht vor. Jede beliebige Kombination aus 5 Buchstaben ist als Versuch erlaubt.",
+      "Nur ein Spiel, das Ergebnis wird automatisch versiegelt. Wer weniger Versuche braucht, steht in der Bestenliste weiter oben."
+    ]
   },
+  // Mo 21.12.
   21: {
-    titel: "Die geheime Zahl",
+    titel: "Andy muss nach Heidelberg",
     typ: "zahl",
     text: [
-      "Ich bin eine dreistellige Zahl.",
-      "Meine Ziffern ergeben zusammen 5. Meine erste Ziffer ist viermal so groß wie meine zweite. Und ich bin durch 10 teilbar.",
-      "Kleiner Tipp: Ihr seht mich jeden Tag."
+      "Notfall! Andy, der junge Forscher, muss heute schon wieder ans DKFZ nach Heidelberg. Seine Zellen haben das Wochenende nur von Luft und Liebe gelebt und sind kurz vorm Verhungern. Im Rucksack: eine Dose Weihnachtsplätzchen als Notration für die Petrischalen.",
+      "Es ist Montag, 8:00 Uhr. Andy steht in der Halle von Karlsruhe Hbf, schaut auf die Anzeigetafel und hört nebenbei die Durchsagen. Er will so früh wie möglich in Heidelberg ankommen."
     ],
-    frage: "Welche Zahl bin ich?"
+    tafel: {
+      titel: "Abfahrt Karlsruhe Hbf",
+      kopf: ["Zeit", "Zug", "Nach", "Gleis", "an Heidelberg"],
+      zeilen: [
+        ["08:04", "S 31", "Odenheim", "2", "–"],
+        ["08:07", "ICE 692", "Berlin Hbf über Heidelberg Hbf", "3", "08:35"],
+        ["08:10", "S 3", "Heidelberg Hbf über Bruchsal", "1", "09:10"],
+        ["08:12", "IC 2063", "Stuttgart Hbf", "4", "–"],
+        ["08:15", "RE 73", "Heidelberg Hbf über Bruchsal", "7", "08:52"],
+        ["08:18", "RB 44", "Mannheim Hbf über Graben-Neudorf", "8", "–"],
+        ["08:21", "TGV 9573", "Paris Est", "5", "–"],
+        ["08:26", "SZ 2412", "Nordpol über Rovaniemi", "12", "–"]
+      ]
+    },
+    durchsagen: [
+      "S 31 nach Odenheim fällt heute aus. Grund: Der Lokführer backt Plätzchen.",
+      "ICE 692 nach Berlin fährt heute ca. 40 Minuten später ab. Grund: ein Rentier auf der Strecke. Auch die Ankunft in Heidelberg verschiebt sich um ca. 40 Minuten.",
+      "Der Kaffeeautomat an Gleis 4 ist außer Betrieb. Wir bitten um Verständnis.",
+      "S 3 nach Heidelberg fährt heute von Gleis 2.",
+      "Achtung an Gleis 7: Der verspätete IC 2280 aus Basel fährt um 08:15 auf Gleis 7 ein. RE 73 nach Heidelberg Hbf fährt deshalb heute von Gleis 9. Bitte beachten Sie den Gleiswechsel.",
+      "TGV 9573 nach Paris: Wagen 7 fehlt heute. Reisende mit Reservierung in Wagen 7 verteilen sich bitte selbstständig.",
+      "Sonderzug 2412 zum Nordpol heute in umgekehrter Wagenreihung. Der Weihnachtsmann sitzt vorne."
+    ],
+    frage: "Zu welchem Gleis sollte Andy laufen, um am schnellsten in Heidelberg zu sein?"
   },
+  // Di 22.12.
   22: {
-    titel: "Noch ein Film",
+    titel: "Bitte rufen Sie an",
     typ: "text",
     text: [
-      "Die Redaktion hat noch einen Weihnachtsfilm in Emojis übersetzt. Diesmal einen mit schlechter Laune:",
-      "💚😠 🏔️🐕 🎁🚫 🏘️🎄➡️🛷 ❤️📈",
-      "Ein Wort genügt."
+      "Heute wird's analog! Das Codewort steht nirgends auf dieser Seite, nicht im Netz und schon gar nicht im Quelltext (ja, wir sehen dich).",
+      "So geht's: Ruf auf dem Bürotelefon von Raum 410 an und frag freundlich nach dem Codewort. Wer abhebt, flüstert es dir durch die Leitung.",
+      "Aber Achtung, die Codewort Hotline ist nur zwischen 13:15 und 15:13 Uhr besetzt. Wer vorher oder nachher anruft, landet bei einem sehr müden Wichtel, der gar nichts verrät.",
+      "Nummer vergessen? Telefonverzeichnis, Kollegen oder Nachbarn fragen. ☎️"
     ],
-    frage: "Welcher Film ist gesucht?"
+    frage: "Wie lautet das Codewort?"
   },
+  // Mi 23.12.
   23: {
-    titel: "Das große Wichteln",
-    typ: "text",
+    titel: "Doppelt hält besser",
+    typ: "doppel",
     text: [
-      "JJ, Andy, Joni und JED haben gewichtelt. Jeder hat genau einem anderen ein Geschenk gemacht, und jeder hat genau eins bekommen. Niemand hat sich selbst beschenkt.",
-      "Außerdem weiß die Redaktion:",
-      "1. Niemand hat genau die Person beschenkt, von der er selbst beschenkt wurde.",
-      "2. Andy hat Joni beschenkt.",
-      "3. JJ hat Andy nicht beschenkt."
+      "Kurz vor Weihnachten gibt's die doppelte Portion: zwei Rätsel, zwei Antworten und dafür auch bis zu ZWEI Punkte. Jede richtige Antwort bringt einen Punkt."
     ],
-    frage: "Wen hat JJ beschenkt?"
+    teile: [
+      {
+        titel: "☕ Teil 1: Der Kaffeedieb",
+        typ: "text",
+        text: [
+          "Skandal! Die letzte Packung Kaffeebohnen ist weg, und Raum 410 steht kurz vor dem Koffeinentzug. Vier Verdächtige wurden verhört. Genau EINER von ihnen lügt, alle anderen sagen die Wahrheit:",
+          "JJ: „Andy war's.“",
+          "Andy: „JJ lügt.“",
+          "Joni: „Ich war's nicht.“",
+          "JED: „JJ war's nicht, und ich auch nicht.“"
+        ],
+        frage: "Wer hat den Kaffee geklaut?"
+      },
+      {
+        titel: "🔢 Teil 2: Die geheime Zahl",
+        typ: "zahl",
+        mitTipp: true,
+        text: [
+          "Ich bin dreistellig. Meine Quersumme ist 5. Meine erste Ziffer ist viermal so groß wie meine zweite. Und ich bin durch 10 teilbar."
+        ],
+        frage: "Welche Zahl bin ich?"
+      }
+    ],
+    tippKosten: "½ Punkt",
+    tipp: "Ihr seht sie jeden Tag. 👀"
   },
+  // Do 24.12.
   24: {
-    titel: "Der Tresor der Geschäftsleitung",
-    typ: "zahl",
+    titel: "Der letzte Flug",
+    typ: "spiel",
+    spiel: "flappy",
     text: [
-      "Im Büro der Geschäftsleitung steht ein Tresor mit dem großen Preis. Er hat ein dreistelliges Zahlenschloss. Die Geschäftsleitung hat ein paar Hinweise hinterlassen (Ziffern dürfen sich wiederholen):",
-      "6 8 2: Eine Ziffer ist richtig und steht an der richtigen Stelle.",
-      "6 1 4: Eine Ziffer ist richtig, steht aber an der falschen Stelle.",
-      "2 0 6: Zwei Ziffern sind richtig, stehen aber beide an der falschen Stelle.",
-      "7 3 8: Keine Ziffer ist richtig.",
-      "7 8 0: Eine Ziffer ist richtig, steht aber an der falschen Stelle.",
+      "Heiligabend! Der Weihnachtsmann ist spät dran, die Rentiere sind nervös, und zwischen Schornsteinen und Schneewolken wird es eng. Hilf ihm, die Geschenke auszuliefern.",
+      "So geht's: Klicke, tippe oder drück die Leertaste, dann flattert der Schlitten nach oben. Sonst sinkt er. Flieg durch die Lücken. Jeder geschaffte Schornstein ist ein ausgeliefertes Geschenk.",
+      "Du hast 3 Schlitten, es zählt dein bester Flug. Bestanden hat, wer in einem Flug mindestens 8 Geschenke ausliefert.",
       "Frohe Weihnachten von Raum 410! 🎄"
-    ],
-    frage: "Wie lautet der Code? (alle drei Ziffern, auch eine führende Null)"
+    ]
   }
 };
