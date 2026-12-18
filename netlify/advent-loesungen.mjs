@@ -126,4 +126,25 @@ export const LOESUNGEN = {
     anzeige: "Zimtstern (von JJ) oder Barsch (von Andy)",
     erklaerung: ["Wer JJ einen Punsch oder Glühwein gebracht hat, bekam das Codewort „Zimtstern“, bei Andy war es „Barsch“. Beide zählen, aber pro Person gibt es nur einen Punkt."]
   },
+  19: {
+    antwort: "Andy",
+    erklaerung: [
+      "JJ und Andy widersprechen sich, also lügt einer von beiden. Joni und JED sagen damit sicher die Wahrheit: Joni, JJ und JED waren es nicht.",
+      "Würde JJ lügen, hätte Andy die Wahrheit gesagt, und dann wäre es auch Andy nicht gewesen. Dann bliebe niemand übrig. Also lügt Andy, und JJ hat recht: Andy war's. ☕"
+    ]
+  },
+  20: {
+    antwort: ["Kevin allein zu Haus", "Kevin allein zu Hause", "Kevin – Allein zu Haus", "Kevin - Allein zu Haus", "Home Alone", "Kevin"],
+    anzeige: "Kevin – Allein zu Haus (Home Alone)",
+    erklaerung: ["Haus mit Weihnachtsbaum, ein erschrockener Junge, die Familie im Flugzeug, zwei Einbrecher und jede Menge Fallen: Kevin – Allein zu Haus."]
+  },
+  21: {
+    antwort: "410",
+    erklaerung: ["4 + 1 + 0 = 5, die 4 ist viermal so groß wie die 1, und die 0 am Ende macht die Zahl durch 10 teilbar. Es ist natürlich unsere Raumnummer: 410."]
+  },
+  22: {
+    antwort: ["Der Grinch", "Grinch", "Der Grinch (2018)", "The Grinch", "Wie der Grinch Weihnachten gestohlen hat"],
+    anzeige: "Der Grinch",
+    erklaerung: ["Grün und schlecht gelaunt, lebt mit seinem Hund auf dem Berg, klaut die Geschenke und die Weihnachtsdeko aus dem Dorf, und am Ende wächst sein Herz: Der Grinch."]
+  },
 };

@@ -210,5 +210,47 @@ export const RAETSEL = {
       "Wer heute nicht auf der Feier ist, hat leider Pech gehabt. Prost! 🍷"
     ],
     frage: "Wie lautet das geheime Codewort?"
+  },
+  19: {
+    titel: "Der Kaffeedieb",
+    typ: "text",
+    text: [
+      "Skandal in Raum 410! Über Nacht ist die letzte Packung Kaffeebohnen verschwunden. Die Geschäftsleitung hat vier Verdächtige verhört. Genau EINER von ihnen lügt, alle anderen sagen die Wahrheit.",
+      "JJ: „Andy war's.“",
+      "Andy: „JJ lügt.“",
+      "Joni: „Ich war's nicht.“",
+      "JED: „JJ war's nicht, und ich war's auch nicht.“"
+    ],
+    frage: "Wer hat den Kaffee geklaut?"
+  },
+  20: {
+    titel: "Film ab!",
+    typ: "text",
+    text: [
+      "Die Redaktion hat einen Weihnachtsfilm-Klassiker in Emojis übersetzt:",
+      "🏠🎄 👦🏻😱 ✈️👨‍👩‍👧‍👦 🕵️‍♂️🕵️‍♂️ 🪤🔥",
+      "Deutscher oder englischer Titel, beides zählt."
+    ],
+    frage: "Welcher Film ist gesucht?"
+  },
+  21: {
+    titel: "Die geheime Zahl",
+    typ: "zahl",
+    text: [
+      "Ich bin eine dreistellige Zahl.",
+      "Meine Ziffern ergeben zusammen 5. Meine erste Ziffer ist viermal so groß wie meine zweite. Und ich bin durch 10 teilbar.",
+      "Kleiner Tipp: Ihr seht mich jeden Tag."
+    ],
+    frage: "Welche Zahl bin ich?"
+  },
+  22: {
+    titel: "Noch ein Film",
+    typ: "text",
+    text: [
+      "Die Redaktion hat noch einen Weihnachtsfilm in Emojis übersetzt. Diesmal einen mit schlechter Laune:",
+      "💚😠 🏔️🐕 🎁🚫 🏘️🎄➡️🛷 ❤️📈",
+      "Ein Wort genügt."
+    ],
+    frage: "Welcher Film ist gesucht?"
   }
 };
