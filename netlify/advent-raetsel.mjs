@@ -199,5 +199,16 @@ export const RAETSEL = {
       "Vorsicht: Es fallen auch Dinge herunter, die nicht in Plätzchen gehören: 🐟 Barsch, 🧦 Socke und 🪳 Kakerlake. Wer die auffängt, verliert 3 Punkte. Mit der Zeit fällt alles schneller.",
       "Du hast 40 Sekunden. Bestanden hat, wer mindestens 25 Punkte sammelt. Nur ein Versuch, wer abbricht, hat ihn verbraucht."
     ]
+  },
+  18: {
+    titel: "Der Glühwein-Deal",
+    typ: "text",
+    text: [
+      "Heute ist Weihnachtsfeier! Und die beiden Wichtel JJ und Andy sind durstig.",
+      "So geht's: Bring JJ oder Andy auf der Weihnachtsfeier einen Kinderpunsch oder Glühwein. Als Dank flüstert dir der Beschenkte sein geheimes Codewort ins Ohr. Trag das Codewort hier ein, dann gibt es den Punkt.",
+      "Bestechung ist heute ausdrücklich erwünscht. Es zählt ein Getränk pro Person: Wer beiden etwas bringt, bekommt zwei Codewörter, aber trotzdem nur einen Punkt. Codewörter weitersagen gilt als Betrug (wird aber nicht verfolgt).",
+      "Wer heute nicht auf der Feier ist, hat leider Pech gehabt. Prost! 🍷"
+    ],
+    frage: "Wie lautet das geheime Codewort?"
   }
 };

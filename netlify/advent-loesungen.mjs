@@ -121,4 +121,9 @@ export const LOESUNGEN = {
     anzeige: "mindestens 25 Punkte in 40 Sekunden",
     erklaerung: ["Bestanden hat, wer in 40 Sekunden mindestens 25 Punkte gesammelt hat (Zutat +1, Barsch, Socke oder Kakerlake −3)."]
   },
+  18: {
+    antwort: ["Zimtstern", "Barsch"],
+    anzeige: "Zimtstern (von JJ) oder Barsch (von Andy)",
+    erklaerung: ["Wer JJ einen Punsch oder Glühwein gebracht hat, bekam das Codewort „Zimtstern“, bei Andy war es „Barsch“. Beide zählen, aber pro Person gibt es nur einen Punkt."]
+  },
 };
